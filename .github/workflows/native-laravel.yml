@@ -56,7 +56,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: combined-laravel-native-eb266ba7-${{ github.run_attempt }}
+          name: combined-laravel-native-036022a2-${{ github.run_attempt }}
           path: ${{ runner.temp }}/native-result
           if-no-files-found: warn
           retention-days: 7
