@@ -1,0 +1,42 @@
+name: Verify native core isolation tooling on Linux
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/native-core-tooling.yml
+      - .github/core-tooling-input.json
+      - tools/native-core-tooling/**
+
+permissions:
+  contents: read
+
+jobs:
+  tooling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Download and verify the exact reviewed tooling capsule
+        env:
+          KIT_NATIVE_CORE_TOOLING_URL: ${{ secrets.KIT_NATIVE_CORE_TOOLING_URL }}
+        run: python3 tools/native-core-tooling/intake.py --directory "$RUNNER_TEMP/native-core-tooling"
+      - name: Run all native inner-gate tooling tests on real Linux
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/native-core-tooling/source"
+          sudo python3 -I -S tests/Release/kit-v8-native-gate-inner-test.py \
+            2>&1 | tee "$RUNNER_TEMP/native-core-tooling/tooling-tests.log"
+      - name: Upload tooling test evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: native-core-isolation-tooling-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/native-core-tooling/input-evidence.json
+            ${{ runner.temp }}/native-core-tooling/tooling-tests.log
+          if-no-files-found: warn
+          retention-days: 7

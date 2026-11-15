@@ -1,0 +1,14 @@
+{
+  "format": "kit-native-core-tooling-input-v1",
+  "source_commit": "add40c8c74624b78d7583175cb3ba7121b9066ae",
+  "archive_sha256": "484e41331217f3710bf222cb8937d008e691c60a795291bbbeae54b61553844c",
+  "bytes": 83940,
+  "asset_id": 752517450,
+  "files": {
+    "deploy/production/kit-v8-native-gate-inner.sh": "329db2977d2b629a4dfa2e93904613d5a07598d2052c78366da1720cfd3e1523",
+    "deploy/production/kit-v8-native-records.py": "3a95909cb6219997ce8fab11495d7b2732b667c130e627bc253871795847ea59",
+    "deploy/production/kit-v8-native-release.py": "77346c657b137913c610d4700ccbc5c11fa551d37f951f9d62a5e452aa166619",
+    "deploy/production/kit-v8-native-runtime.py": "d6b037593d59fa914089e09d29b41c8171d58091617b914598a3862d93147b0a",
+    "tests/Release/kit-v8-native-gate-inner-test.py": "dba39615262908d7c9f15e656684576a2498456df46a0869271d456c1cb022f5"
+  }
+}
