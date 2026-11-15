@@ -1,0 +1,62 @@
+name: Combined Laravel native production qualification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: combined-laravel-native-production-build
+  cancel-in-progress: false
+
+jobs:
+  native-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Download all independently pinned private native inputs
+        id: download-inputs
+        env:
+          KIT_LARAVEL_NATIVE_BASE_URL: ${{ secrets.KIT_LARAVEL_NATIVE_BASE_URL }}
+          KIT_LARAVEL_NATIVE_DELTA_URL: ${{ secrets.KIT_LARAVEL_NATIVE_DELTA_URL }}
+          KIT_LARAVEL_NATIVE_RUNTIME_URL: ${{ secrets.KIT_LARAVEL_NATIVE_RUNTIME_URL }}
+          KIT_LARAVEL_NATIVE_RETAINED_URL: ${{ secrets.KIT_LARAVEL_NATIVE_RETAINED_URL }}
+          KIT_LARAVEL_NATIVE_COMPOSER_URL: ${{ secrets.KIT_LARAVEL_NATIVE_COMPOSER_URL }}
+        run: python3 tools/native-build-prep/ci-run.py download --directory "$RUNNER_TEMP/native-inputs"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.19.0'
+      - name: Provision only the disposable Linux build VM
+        run: |
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            mariadb-server mariadb-client bubblewrap binutils jq rsync unzip curl \
+            libargon2-1 libacl1 libapparmor1 libbz2-1.0 libcurl4t64 libedit2 \
+            libenchant-2-2 libffi8 libgd3 libgmp10 libgomp1 libldap2 libltdl7 \
+            libonig5 libreadline8t64 libsodium23 libsqlite3-0 libssl3t64 \
+            libwrap0 libpq5 libsnmp40t64 imagemagick
+          sudo systemctl stop mysql.service mariadb.service postgresql.service apache2.service nginx.service php8.4-fpm.service || true
+          sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/ci-run.py frontend \
+            --node "$(command -v node)" --npm "$(command -v npm)"
+          /usr/bin/docker compose version
+      - name: Verify exact runtime and combined source plus retained baseline custody
+        run: |
+          sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/ci-run.py prepare \
+            --directory "$RUNNER_TEMP/native-inputs"
+      - name: Run all native gates and build a fresh sealed production artifact
+        run: sudo python3 -I -S tools/native-build-prep/ci-run.py build
+      - name: Collect native receipts and diagnostics
+        if: always()
+        run: sudo python3 -I -S tools/native-build-prep/ci-run.py collect --directory "$RUNNER_TEMP/native-result"
+      - name: Upload native build result
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: combined-laravel-native-eb266ba7-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-result
+          if-no-files-found: warn
+          retention-days: 7

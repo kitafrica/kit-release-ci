@@ -1,0 +1,126 @@
+{
+  "format": "kit-native-ci-inputs-v1",
+  "final_sha": "eb266ba73dacfa2a6dc41851fbec1673badd3fe0",
+  "final_tree": "2450c93e77df75ea5774f522eefae45c2918d4f6",
+  "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
+  "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
+  "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
+  "inputs": {
+    "runtime": {
+      "asset_id": 750683438,
+      "bytes": 30436077,
+      "sha256": "bbd1eccf86289ecdc1e25be88b8260d21490951740b9c14528a01c7416166729",
+      "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
+    },
+    "delta": {
+      "asset_id": 750685870,
+      "bytes": 714372,
+      "sha256": "8b2253f9e8bba9daec4517e38d33408201142d268ac515074a3e9d5479cab07c",
+      "name": "delta-8b2253f9e8bba9da-combined-eb266.bundle"
+    },
+    "composer": {
+      "asset_id": 750685915,
+      "bytes": 3815650,
+      "sha256": "dd158c0afd41d15fac89e1b4e47b5d42911fe316c3687cd5edac98319b25d028",
+      "name": "composer-dd158c0afd41d15f-composer-2.11.2.phar"
+    },
+    "retained": {
+      "asset_id": 750737577,
+      "bytes": 13339,
+      "sha256": "dcdf2511604441969dceb054898cb30e69d2a8bf57980159b17320174d117478",
+      "name": "retained-dcdf251160444196-retained-eb266.tar.gz"
+    },
+    "base": {
+      "bytes": 894154583,
+      "sha256": "a62c258eca717a73e3b40731eeda894dc8c398eb96669c1bc3840a65c5f2bf08",
+      "name": "source.bundle",
+      "parts": [
+        {
+          "asset_id": 750741576,
+          "name": "base-part-01-192807867046b8a4.bin",
+          "bytes": 67108864,
+          "sha256": "192807867046b8a4f63bc17316ba13f6e9dc073f2833c5bdfbe2a37a24cc0830"
+        },
+        {
+          "asset_id": 750741577,
+          "name": "base-part-02-ff412c5f9f74e543.bin",
+          "bytes": 67108864,
+          "sha256": "ff412c5f9f74e54345891dbe48d8d0f0eb7d9cd3e5ba6478c75ac2611679d61c"
+        },
+        {
+          "asset_id": 750743735,
+          "name": "base-part-03-20fefe835a1b01d9.bin",
+          "bytes": 67108864,
+          "sha256": "20fefe835a1b01d9307bfba737bde7a55ab66cdd3dfb2d5d974f9639a6da8c89"
+        },
+        {
+          "asset_id": 750745785,
+          "name": "base-part-04-83de80c389b7d180.bin",
+          "bytes": 67108864,
+          "sha256": "83de80c389b7d1806af9fe0008bb8be4bb09c2f45798bdccdc9ee70aecbff892"
+        },
+        {
+          "asset_id": 750746002,
+          "name": "base-part-05-3bcc3c5229f881e0.bin",
+          "bytes": 67108864,
+          "sha256": "3bcc3c5229f881e0a6f642785596fedc035db1b0fab82757b8ef470a94ccfaa8"
+        },
+        {
+          "asset_id": 750747802,
+          "name": "base-part-06-5c665078a69194c2.bin",
+          "bytes": 67108864,
+          "sha256": "5c665078a69194c2a5813e3f9551e8572525cb3e5caeaf380c390115abd2d431"
+        },
+        {
+          "asset_id": 750747970,
+          "name": "base-part-07-9560f6fa30e9f7d1.bin",
+          "bytes": 67108864,
+          "sha256": "9560f6fa30e9f7d1942946bbd1c47d4d44b224d221c14427f4f2062cc7589fd4"
+        },
+        {
+          "asset_id": 750749858,
+          "name": "base-part-08-f24cc50e8de1a7c3.bin",
+          "bytes": 67108864,
+          "sha256": "f24cc50e8de1a7c3a7c298bc172d07c74acd59127e174204f18fe42d0ff3c47b"
+        },
+        {
+          "asset_id": 750750055,
+          "name": "base-part-09-2e081c6c5b2c8a99.bin",
+          "bytes": 67108864,
+          "sha256": "2e081c6c5b2c8a9941e6433a8864b8c57e613d29df5147c7c10df1cb2b491499"
+        },
+        {
+          "asset_id": 750752250,
+          "name": "base-part-10-d72893b70975f525.bin",
+          "bytes": 67108864,
+          "sha256": "d72893b70975f525b5ddf2100980834acfddca7ae2a3b8d624abf6a76112511e"
+        },
+        {
+          "asset_id": 750752439,
+          "name": "base-part-11-8e7a474a41e4ce84.bin",
+          "bytes": 67108864,
+          "sha256": "8e7a474a41e4ce84c5fce524d60187123f279deb251be16b0c035f33b1b5c298"
+        },
+        {
+          "asset_id": 750754912,
+          "name": "base-part-12-22c799737e75b41f.bin",
+          "bytes": 67108864,
+          "sha256": "22c799737e75b41faf89543944d7c277b9c671148652f11c7c3e541a49f6a722"
+        },
+        {
+          "asset_id": 750755167,
+          "name": "base-part-13-783a295f9bf62bd7.bin",
+          "bytes": 67108864,
+          "sha256": "783a295f9bf62bd70f15f0c35d3863830e7ebe830285aacf090ff2b1b49c60d2"
+        },
+        {
+          "asset_id": 750759537,
+          "name": "base-part-14-1240005b745d4796.bin",
+          "bytes": 21739351,
+          "sha256": "1240005b745d479661b07d4102641f6c20bef9a029daae8c2d2e19659184f622"
+        }
+      ]
+    }
+  },
+  "retained_proof_sha256": "91c8de3c67c9402b0d161063bc9b28f918d2659880e1c9367ad6b0722b201879"
+}
