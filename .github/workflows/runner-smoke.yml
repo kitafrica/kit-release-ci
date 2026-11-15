@@ -1,0 +1,28 @@
+name: Verify enterprise release runner
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/runner-smoke.yml]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm real hosted Linux and native build controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          test "$(uname -m)" = x86_64
+          test "$(cat /proc/1/comm)" = systemd
+          test -f /sys/fs/cgroup/cgroup.controllers
+          sudo -n true
+          sudo systemd-run --quiet --wait --pipe --collect \
+            --unit="kit-release-runner-$GITHUB_RUN_ID" \
+            --property=MemoryMax=64M --property=MemorySwapMax=0 \
+            --property=TasksMax=16 --property=NoNewPrivileges=yes \
+            --property=IPAddressDeny=any /usr/bin/true
+          printf 'Enterprise runner allocated; systemd/cgroup controls passed.\n'
