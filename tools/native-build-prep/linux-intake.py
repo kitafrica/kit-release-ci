@@ -153,6 +153,10 @@ def prepare(args):
     # This archive advertises a remote-tracking ref, not refs/heads/*. A plain
     # clone treats it as empty; explicitly fetch its pinned ref and complete pack.
     command(['/usr/bin/git', 'init', '--initial-branch=main', source])
+    # Bundles transport committed blobs, never Windows working-tree exports.
+    # Pin checkout conversion explicitly so shell/PHP bytes stay Linux-native.
+    command(['/usr/bin/git', 'config', 'core.autocrlf', 'false'], source)
+    command(['/usr/bin/git', 'config', 'core.eol', 'lf'], source)
     command(['/usr/bin/git', 'fetch', '--no-tags', args.source_bundle,
              'refs/remotes/origin/v8:refs/remotes/origin/v8'], source)
     if args.source_delta:

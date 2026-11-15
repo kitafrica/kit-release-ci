@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Disposable CI diagnostics only. Never emits a release or artifact receipt."""
+"""Disposable CI diagnostics/preflight only; never a release or artifact receipt."""
+import argparse
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -41,18 +43,73 @@ def environment():
     return json.loads((PRIVATE / 'environment.json').read_text())
 
 
+def validate_inventory(inventory, manifest, source, *, baseline=None):
+    if inventory['source_sha'] != manifest['final_sha']:
+        raise RuntimeError('Core file inventory must match the exact input source')
+    files = inventory.get('files')
+    if not isinstance(files, list) or not files or len(files) != len(set(files)):
+        raise RuntimeError('Core file inventory is empty or duplicated')
+    if baseline is not None:
+        if set(inventory) != {'format', 'source_sha', 'source_tree', 'files', 'file_sha256'}:
+            raise RuntimeError('Unsupported preflight inventory fields')
+        if inventory['format'] != 'kit-native-core-preflight-v1' or inventory['source_tree'] != manifest['final_tree']:
+            raise RuntimeError('Preflight must pin the exact input source tree')
+        original = baseline['files']
+        if len(original) != 62 or len(set(original)) != 62 or files[:62] != original or len(files) <= 62:
+            raise RuntimeError('Preflight must preserve all 62 original files and include reviewed additions')
+        if set(inventory['file_sha256']) != set(files):
+            raise RuntimeError('Every preflight file must have exactly one reviewed blob pin')
+    for name in files:
+        path = source / name
+        if (not isinstance(name, str) or not name.startswith('tests/') or '..' in Path(name).parts
+                or Path(name).is_absolute() or not name.endswith('Test.php') or not path.is_file()
+                or path.is_symlink() or any(parent.is_symlink() for parent in path.parents)):
+            raise RuntimeError('Invalid core test inventory path')
+        if baseline is not None and hashlib.sha256(path.read_bytes()).hexdigest() != inventory['file_sha256'][name]:
+            raise RuntimeError('Preflight test bytes differ from the reviewed Git blob: ' + name)
+    return files
+
+
+def case_result(file, code, seconds, xml):
+    row = {'file': file, 'exit_code': code, 'seconds': round(seconds, 2), 'status': 'failed'}
+    if xml.is_file():
+        try:
+            tree = ET.parse(xml).getroot()
+            cases = list(tree.iter('testcase'))
+            identities = [(case.get('class'), case.get('name')) for case in cases]
+            row.update(tests=len(cases), failures=len(list(tree.iter('failure'))),
+                       errors=len(list(tree.iter('error'))), skipped=len(list(tree.iter('skipped'))))
+            if code == 0 and cases and len(set(identities)) == len(identities) and not row['failures'] and not row['errors']:
+                row['status'] = 'passed'
+        except ET.ParseError:
+            row['xml_incomplete'] = True
+    else:
+        row['xml_missing'] = True
+    return row
+
+
 def main():
+    global OUTPUT, PRIVATE
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--preflight', action='store_true')
+    parser.add_argument('--worker', type=int)
+    args = parser.parse_args()
+    if args.preflight:
+        OUTPUT = Path('/srv/kit-core-preflight')
+        PRIVATE = WORK / 'preflight-private'
     if os.geteuid() != 0 or Path('/opt/apps/kit-direct-releases').exists() or Path('/home/frappe/frappe-bench').exists():
         raise RuntimeError('Diagnostics require a disposable root-owned CI runner')
     manifest = json.loads((REPO / '.github/native-laravel-inputs.json').read_text())
-    inventory = json.loads((REPO / '.github/core-diagnostic-files.json').read_text())
-    if inventory['source_sha'] != manifest['final_sha']:
-        raise RuntimeError('Diagnostic file inventory must match the exact input source')
+    baseline = json.loads((REPO / '.github/core-diagnostic-files.json').read_text())
+    inventory = json.loads((REPO / '.github/core-preflight-files.json').read_text()) if args.preflight else baseline
+    validate_inventory(inventory, manifest, SOURCE, baseline=baseline if args.preflight else None)
     observed = subprocess.check_output(['/usr/bin/git', 'rev-parse', 'HEAD'], cwd=SOURCE, env=BASE, text=True).strip()
     if observed != inventory['source_sha']:
         raise RuntimeError('Wrong diagnostic source')
-    if len(sys.argv) == 3 and sys.argv[1] == 'worker':
-        index = int(sys.argv[2])
+    if args.worker is not None:
+        index = args.worker
+        if not 0 <= index < len(inventory['files']):
+            raise RuntimeError('Invalid core worker index')
         file = inventory['files'][index]
         if not file.startswith('tests/') or '..' in Path(file).parts or not (SOURCE / file).is_file():
             raise RuntimeError('Invalid diagnostic test file')
@@ -113,13 +170,13 @@ def main():
     results = []
     for index, file in enumerate(inventory['files']):
         started = time.monotonic()
-        unit = 'kit-core-diagnostic-%03d.service' % index
+        unit = ('kit-core-preflight-%03d.service' if args.preflight else 'kit-core-diagnostic-%03d.service') % index
+        worker = [*(['--preflight'] if args.preflight else []), '--worker', str(index)]
         code = run(['/usr/bin/systemd-run', '--wait', '--pipe', '--unit=' + unit,
                     '-p', 'MemoryMax=2G', '-p', 'MemorySwapMax=0', '-p', 'CPUQuota=75%', '-p', 'TasksMax=192',
                     '-p', 'RuntimeMaxSec=300', '-p', 'TimeoutStopSec=10', '-p', 'KillMode=control-group',
-                    '/usr/bin/python3', '-I', '-S', Path(__file__), 'worker', str(index)],
+                    '/usr/bin/python3', '-I', '-S', Path(__file__), *worker],
                    'case-%03d.log' % index, timeout=360, required=False)
-        row = {'file': file, 'exit_code': code, 'seconds': round(time.monotonic() - started, 2)}
         # Default systemd collection retains FAILED units. Do not --collect:
         # an OOM result must survive long enough to record its actual cause.
         run(['/usr/bin/systemctl', 'show', unit, '--property=Result,ExecMainCode,ExecMainStatus,MemoryPeak,CPUUsageNSec,MemoryMax,MemorySwapMax,TasksMax,RuntimeMaxUSec'],
@@ -130,19 +187,21 @@ def main():
                        stderr=subprocess.DEVNULL, timeout=30, check=False)
         subprocess.run(['/usr/bin/systemctl', 'reset-failed', unit], env=BASE, stdout=subprocess.DEVNULL,
                        stderr=subprocess.DEVNULL, timeout=10, check=False)
-        xml = OUTPUT / ('case-%03d.xml' % index)
-        if xml.is_file():
-            try:
-                tree = ET.parse(xml).getroot()
-                row['tests'] = len(tree.findall('.//testcase'))
-                row['failures'] = len(tree.findall('.//failure'))
-                row['errors'] = len(tree.findall('.//error'))
-            except ET.ParseError:
-                row['xml_incomplete'] = True
+        row = case_result(file, code, time.monotonic() - started, OUTPUT / ('case-%03d.xml' % index))
         results.append(row)
-        (OUTPUT / 'diagnostic-results.json').write_text(json.dumps({'scope': 'diagnostics_only',
-            'source_sha': observed, 'production_artifact_verified': False, 'deployment_verified': False, 'cases': results}, indent=2))
+        (OUTPUT / 'diagnostic-results.json').write_text(json.dumps({'scope': 'focused_preflight' if args.preflight else 'diagnostics_only',
+            'source_sha': observed, 'source_tree': manifest['final_tree'], 'production_artifact_verified': False,
+            'deployment_verified': False, 'expected_files': len(inventory['files']), 'cases': results}, indent=2))
         print(json.dumps(row), flush=True)
+    if args.preflight:
+        failures = sum(row['status'] != 'passed' for row in results)
+        print(json.dumps({'scope': 'focused_preflight', 'source_sha': observed,
+            'expected_files': len(inventory['files']), 'completed_files': len(results), 'failed_files': failures,
+            'production_artifact_verified': False, 'deployment_verified': False}), flush=True)
+        if failures or len(results) != len(inventory['files']):
+            raise SystemExit('Focused core preflight failed; do not start the production build')
+        print('Focused core preflight passed; all full native production gates remain required.', flush=True)
+        return
     # Diagnostic completion is not a test pass: the result explicitly lists failures.
     print('Diagnostic collection complete; no release proof or production artifact was created.', flush=True)
 
