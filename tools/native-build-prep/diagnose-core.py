@@ -141,6 +141,10 @@ def main():
            'KIT_MOBILE_STORE_EXTERNAL_KEYRING_PATH': str(PRIVATE / 'store-keyring.json'),
            'HMS_DEMO_SEED_DATABASE': 'kit_v8_diagnostic_test', 'COMPOSER_ALLOW_SUPERUSER': '1',
            'COMPOSER_HOME': str(PRIVATE / 'composer-home'), 'COMPOSER_IPRESOLVE': '4'}
+    if args.preflight:
+        # These existing suites require an explicit disposable-database opt-in.
+        # The provider/host guards above and test-only database remain mandatory.
+        env.update(KIT_DESKTOP_USERS_CONCURRENCY='1', KIT_DESKTOP_OPERATOR_CONCURRENCY='1')
     (PRIVATE / 'environment.json').write_text(json.dumps(env))
     (PRIVATE / 'environment.json').chmod(0o600)
     (PRIVATE / 'store-keyring.json').write_text(json.dumps({'active': 'diagnostic-test', 'keys': {
