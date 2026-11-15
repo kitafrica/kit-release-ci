@@ -1,14 +1,14 @@
 {
   "format": "kit-native-core-tooling-input-v1",
-  "source_commit": "add40c8c74624b78d7583175cb3ba7121b9066ae",
-  "archive_sha256": "74573ff4f710c1b38135e32bed444e449c1fafca47e6e89e4908f618053f6892",
-  "bytes": 83586,
-  "asset_id": 752537254,
+  "source_commit": "b5d78c6f94858af8842c6642edfe461933da1dde",
+  "archive_sha256": "6d9445e91c722772f60383966ebb53cae0be25f811b2fbf38dd58f1af9c71ef0",
+  "bytes": 84149,
   "files": {
-    "deploy/production/kit-v8-native-gate-inner.sh": "a45c19254f13a440c2db66119188f9e7ffbe42ae4fa444c7d9bbaaf23b5be421",
+    "deploy/production/kit-v8-native-gate-inner.sh": "ffd9fea3f9b5daea91194b8604348903dc27aa403e8ae494c645c391ed878911",
     "deploy/production/kit-v8-native-records.py": "6f227ffb9fc1bf0b35c5b7b65fb0aed52775daa35527cc0f1aca8df9e0f60718",
     "deploy/production/kit-v8-native-release.py": "4e9c270b73897601dddf6f0b77e768caf3d391ce60f45c5ae3d66ca310f8e82a",
     "deploy/production/kit-v8-native-runtime.py": "cb5c3da55fc559f45ad38d3ce17986ca4b22a2381d112e3123ef199286d88b88",
-    "tests/Release/kit-v8-native-gate-inner-test.py": "0f555b582bd1c12f14293779bf3d44cc33cfdb4126249a00f3620f3e9c3b8c59"
-  }
+    "tests/Release/kit-v8-native-gate-inner-test.py": "c9bfa6adbd5b312357d6d09eeec0d4aa71d3061980fa0ad93ab189535c398b08"
+  },
+  "asset_id": 752617918
 }
