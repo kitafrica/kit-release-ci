@@ -17,7 +17,11 @@ EXPECTED = {
     'deploy/production/kit-v8-native-records.py',
     'deploy/production/kit-v8-native-runtime.py',
     'deploy/production/kit-v8-native-release.py',
+    'deploy/production/kit-v8-native-routing.py',
     'tests/Release/kit-v8-native-gate-inner-test.py',
+    'tests/Release/kit-v8-native-records-test.py',
+    'tests/Release/kit-v8-native-routing-test.py',
+    'tests/Release/kit-v8-native-runtime-test.py',
 }
 
 

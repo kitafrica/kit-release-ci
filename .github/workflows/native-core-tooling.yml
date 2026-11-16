@@ -1,4 +1,4 @@
-name: Verify native core isolation tooling on Linux
+name: Verify native release tooling on Linux
 
 on:
   workflow_dispatch:
@@ -24,12 +24,20 @@ jobs:
         env:
           KIT_NATIVE_CORE_TOOLING_URL: ${{ secrets.KIT_NATIVE_CORE_TOOLING_URL }}
         run: python3 tools/native-core-tooling/intake.py --directory "$RUNNER_TEMP/native-core-tooling"
-      - name: Run all native inner-gate tooling tests on real Linux
+      - name: Run native inner-gate, runtime, routing and records tests on real Linux
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/native-core-tooling/source"
           sudo python3 -I -S tests/Release/kit-v8-native-gate-inner-test.py \
             2>&1 | tee "$RUNNER_TEMP/native-core-tooling/tooling-tests.log"
+          sudo python3 -I -S -B tests/Release/kit-v8-native-runtime-test.py \
+            2>&1 | tee "$RUNNER_TEMP/native-core-tooling/runtime-tests.log"
+          sudo python3 -I -S -B tests/Release/kit-v8-native-records-test.py \
+            2>&1 | tee "$RUNNER_TEMP/native-core-tooling/records-tests.log"
+          sudo python3 -I -S -B tests/Release/kit-v8-native-routing-test.py \
+            2>&1 | tee "$RUNNER_TEMP/native-core-tooling/routing-tests.log"
+          sudo python3 -I -S -B deploy/production/kit-v8-native-routing.py --self-test \
+            2>&1 | tee "$RUNNER_TEMP/native-core-tooling/routing-self-tests.log"
       - name: Upload tooling test evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
@@ -38,5 +46,9 @@ jobs:
           path: |
             ${{ runner.temp }}/native-core-tooling/input-evidence.json
             ${{ runner.temp }}/native-core-tooling/tooling-tests.log
+            ${{ runner.temp }}/native-core-tooling/runtime-tests.log
+            ${{ runner.temp }}/native-core-tooling/records-tests.log
+            ${{ runner.temp }}/native-core-tooling/routing-tests.log
+            ${{ runner.temp }}/native-core-tooling/routing-self-tests.log
           if-no-files-found: warn
           retention-days: 7

@@ -1,14 +1,18 @@
 {
   "format": "kit-native-core-tooling-input-v1",
-  "source_commit": "b5d78c6f94858af8842c6642edfe461933da1dde",
-  "archive_sha256": "6d9445e91c722772f60383966ebb53cae0be25f811b2fbf38dd58f1af9c71ef0",
-  "bytes": 84149,
+  "source_commit": "2dbe6efdbc84c386a4fc5fc076bae1ce5c1b28d4",
+  "archive_sha256": "6fc09aa0096d26f65dd25b47565c7708b291ca47a46677d57fc091067b9ccec9",
+  "bytes": 118048,
   "files": {
     "deploy/production/kit-v8-native-gate-inner.sh": "ffd9fea3f9b5daea91194b8604348903dc27aa403e8ae494c645c391ed878911",
-    "deploy/production/kit-v8-native-records.py": "6f227ffb9fc1bf0b35c5b7b65fb0aed52775daa35527cc0f1aca8df9e0f60718",
+    "deploy/production/kit-v8-native-records.py": "19b38a6f9dd40899a6e20cb6e58cccf43ce71e9c1f95b3805730ba6dca8d31f3",
     "deploy/production/kit-v8-native-release.py": "4e9c270b73897601dddf6f0b77e768caf3d391ce60f45c5ae3d66ca310f8e82a",
-    "deploy/production/kit-v8-native-runtime.py": "cb5c3da55fc559f45ad38d3ce17986ca4b22a2381d112e3123ef199286d88b88",
-    "tests/Release/kit-v8-native-gate-inner-test.py": "c9bfa6adbd5b312357d6d09eeec0d4aa71d3061980fa0ad93ab189535c398b08"
+    "deploy/production/kit-v8-native-routing.py": "d02a515c3168cc0a9f92db2e15444cc2fbd3092af7726e0054c3c9bd033b3c2b",
+    "deploy/production/kit-v8-native-runtime.py": "043bcea5727e22475d076a262987d9bbd4b3a6a7d7de1818cdf1bc2fa85f4eb3",
+    "tests/Release/kit-v8-native-gate-inner-test.py": "c9bfa6adbd5b312357d6d09eeec0d4aa71d3061980fa0ad93ab189535c398b08",
+    "tests/Release/kit-v8-native-records-test.py": "e82d01400cb9707c89f628fd92e9d986b9a7415266cd6f1c490450acf02d4611",
+    "tests/Release/kit-v8-native-routing-test.py": "810882af6eed5404760fde5bd1ab36909e786f63f8f6265c7bdacbdec115a2ea",
+    "tests/Release/kit-v8-native-runtime-test.py": "1a559919fc5fc2d18c5db24a6e6bb06ad3961185a80ef8addebce9631fcc4f67"
   },
-  "asset_id": 752617918
+  "asset_id": 753269812
 }
