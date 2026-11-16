@@ -34,6 +34,23 @@ class CorePreflightTest(unittest.TestCase):
     def test_all_original_files_and_additions_are_hash_bound(self):
         self.assertEqual(self.validate(), self.inventory['files'])
 
+    def test_installed_app_fixture_is_confined_to_the_disposable_database(self):
+        preflight.write_test_install_environment(self.root)
+        values = dict(line.split('=', 1) for line in (self.root / '.env').read_text().splitlines())
+        self.assertEqual(values['APP_ENV'], 'testing')
+        self.assertEqual(values['DATABASE_URL'], '')
+        self.assertEqual(values['DB_DATABASE'], 'kit_v8_diagnostic_test')
+        self.assertEqual(values['DB_SOCKET'], '/run/mysqld/mysqld.sock')
+        self.assertEqual(values['DB_PASSWORD'], '')
+        self.assertNotIn('APP_KEY', values)
+
+    def test_existing_install_environment_cannot_be_overwritten(self):
+        path = self.root / '.env'
+        path.write_text('existing fixture must survive')
+        with self.assertRaises(FileExistsError):
+            preflight.write_test_install_environment(self.root)
+        self.assertEqual(path.read_text(), 'existing fixture must survive')
+
     def test_equal_count_cannot_replace_an_original_failure_file(self):
         self.inventory['files'][0], self.inventory['files'][-1] = self.inventory['files'][-1], self.inventory['files'][0]
         with self.assertRaisesRegex(RuntimeError, 'all 62 original'):

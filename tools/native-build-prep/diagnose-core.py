@@ -43,6 +43,17 @@ def environment():
     return json.loads((PRIVATE / 'environment.json').read_text())
 
 
+def write_test_install_environment(source):
+    # Match the native gate's installed-app fixture using this disposable DB.
+    # IsInstalled requires an environment file; never inherit or overwrite one.
+    path = source / '.env'
+    with path.open('x', encoding='utf-8', newline='\n') as stream:
+        stream.write('APP_ENV=testing\nDATABASE_URL=\nDB_CONNECTION=mysql\nDB_HOST=localhost\n'
+                     'DB_PORT=3306\nDB_SOCKET=/run/mysqld/mysqld.sock\n'
+                     'DB_DATABASE=kit_v8_diagnostic_test\nDB_USERNAME=root\nDB_PASSWORD=\n')
+    path.chmod(0o600)
+
+
 def validate_inventory(inventory, manifest, source, *, baseline=None):
     if inventory['source_sha'] != manifest['final_sha']:
         raise RuntimeError('Core file inventory must match the exact input source')
@@ -153,6 +164,7 @@ def main():
     for directory in ('storage/app', 'storage/logs', 'storage/framework/cache/data',
                       'storage/framework/sessions', 'storage/framework/views', 'bootstrap/cache'):
         (SOURCE / directory).mkdir(parents=True, exist_ok=True)
+    write_test_install_environment(SOURCE)
     run(['/usr/bin/openssl', 'genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:2048', '-out', env['PASSPORT_PRIVATE_KEY']], '01-key.log')
     run(['/usr/bin/openssl', 'pkey', '-in', env['PASSPORT_PRIVATE_KEY'], '-pubout', '-out', env['PASSPORT_PUBLIC_KEY']], '02-public-key.log')
     Path(env['PASSPORT_PRIVATE_KEY']).chmod(0o600)
