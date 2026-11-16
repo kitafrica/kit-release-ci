@@ -1,7 +1,7 @@
 {
   "format": "kit-native-core-preflight-v1",
-  "source_sha": "195146835fdaf22b3211ad33cacba8834a2ae1ee",
-  "source_tree": "f0fee20daa239bb7074b0a960454f30c34986a6f",
+  "source_sha": "3cc34e71e082c8ab4c1b4720e4c69b8e938e8bbd",
+  "source_tree": "e8a472f2156f08a112b7fef7a52022dc98c600aa",
   "files": [
     "tests/Feature/Audit/KodNumberingConcurrencyVerifierTest.php",
     "tests/Unit/AccountingModuleMutationInertiaContractTest.php",
@@ -80,7 +80,13 @@
     "tests/Feature/PosDesktopLoginCountHttpTest.php",
     "tests/Feature/PosDesktopLoginCountConcurrencyIntegrationTest.php",
     "tests/Unit/PosDesktopLoginCountContractTest.php",
-    "tests/Unit/PosDesktopLoginCountMigrationTest.php"
+    "tests/Unit/PosDesktopLoginCountMigrationTest.php",
+    "tests/Unit/PosDesktopOperatorBearerPreservationTest.php",
+    "tests/Feature/KitAttend/AuthTest.php",
+    "tests/Feature/KitAttend/ContractReplayTest.php",
+    "tests/Feature/KitAttend/Pairing/Kp1VectorsTest.php",
+    "tests/Feature/KitServerScriptMessagingTest.php",
+    "tests/Feature/KitServerScriptApiTest.php"
   ],
   "file_sha256": {
     "tests/Feature/Audit/KodNumberingConcurrencyVerifierTest.php": "a24d6bd583181a1cce61741caa2b8ad8ece1dca37f08117e0f6b4df7d1dceb19",
@@ -160,6 +166,12 @@
     "tests/Feature/PosDesktopLoginCountHttpTest.php": "cf8174151ea29f611cd31871fa9395b528c22b0851f860ef48441175c2dfbfb7",
     "tests/Feature/PosDesktopLoginCountConcurrencyIntegrationTest.php": "0c6209d7b5f78e39d704eeafce916bbb21f2f81cb17136fa39b5e948f81cecfc",
     "tests/Unit/PosDesktopLoginCountContractTest.php": "2f54d035fac9f026cbef78aa8e3b93f182e518b8a7daf4c70007ec5ae7b7af7c",
-    "tests/Unit/PosDesktopLoginCountMigrationTest.php": "100efb2d03efa895d7ab34d4ae115e22eb2fb591069c550819634bbaf37aa2c6"
+    "tests/Unit/PosDesktopLoginCountMigrationTest.php": "100efb2d03efa895d7ab34d4ae115e22eb2fb591069c550819634bbaf37aa2c6",
+    "tests/Unit/PosDesktopOperatorBearerPreservationTest.php": "e43bc89e666e78be928a185df270a47894c1f62cc3c697a98dc1f47e297580fb",
+    "tests/Feature/KitAttend/AuthTest.php": "84a1e7e387f5e9e357029de71ae62f62bed2acc5666a36fba6a18086ed05efd0",
+    "tests/Feature/KitAttend/ContractReplayTest.php": "8718783c897ba9a7092d3f23cac9e1481ba555640f58ed20af3ea9b7c74f84f3",
+    "tests/Feature/KitAttend/Pairing/Kp1VectorsTest.php": "5f518bc5bac45a4a10fac68be784b84fdbcd634ba19c76ca4b60fcb21a788fc9",
+    "tests/Feature/KitServerScriptMessagingTest.php": "249b510c7bad7b7cfb8adfb7f5b3f30e8726ce7587a3f2664e6b2e98e12ad0c1",
+    "tests/Feature/KitServerScriptApiTest.php": "e1a96bef748e06452546462496ec06e855574d9751d494d856c7438ea1c931f1"
   }
 }
