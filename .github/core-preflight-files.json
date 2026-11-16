@@ -1,7 +1,7 @@
 {
   "format": "kit-native-core-preflight-v1",
-  "source_sha": "3cc34e71e082c8ab4c1b4720e4c69b8e938e8bbd",
-  "source_tree": "e8a472f2156f08a112b7fef7a52022dc98c600aa",
+  "source_sha": "9d4e869594dbd894e654f0f3c339fe0892a022dc",
+  "source_tree": "612cc2f433f418b765ca9dcf7ea3988f1a94b4f1",
   "files": [
     "tests/Feature/Audit/KodNumberingConcurrencyVerifierTest.php",
     "tests/Unit/AccountingModuleMutationInertiaContractTest.php",
@@ -82,11 +82,17 @@
     "tests/Unit/PosDesktopLoginCountContractTest.php",
     "tests/Unit/PosDesktopLoginCountMigrationTest.php",
     "tests/Unit/PosDesktopOperatorBearerPreservationTest.php",
-    "tests/Feature/KitAttend/AuthTest.php",
-    "tests/Feature/KitAttend/ContractReplayTest.php",
-    "tests/Feature/KitAttend/Pairing/Kp1VectorsTest.php",
-    "tests/Feature/KitServerScriptMessagingTest.php",
-    "tests/Feature/KitServerScriptApiTest.php"
+    "tests/Feature/Connector/ConnectorSellReturnTest.php",
+    "tests/Feature/Connector/CustomerChangesFeedTest.php",
+    "tests/Feature/Connector/DesktopLineFactsTest.php",
+    "tests/Feature/Connector/DesktopReceiptRecoveryTest.php",
+    "tests/Feature/Connector/HeldBillClearTest.php",
+    "tests/Feature/Connector/MergeCrossStaffBootstrapTest.php",
+    "tests/Feature/Connector/OfflineSaleComponentHttpTest.php",
+    "tests/Feature/Connector/OfflineSaleNewRootTest.php",
+    "tests/Feature/Connector/PosDesktopPriceContextEtagTest.php",
+    "tests/Feature/Connector/PosDesktopSalesPullDiscountTest.php",
+    "tests/Feature/Connector/PosDesktopBootstrapCacheTest.php"
   ],
   "file_sha256": {
     "tests/Feature/Audit/KodNumberingConcurrencyVerifierTest.php": "a24d6bd583181a1cce61741caa2b8ad8ece1dca37f08117e0f6b4df7d1dceb19",
@@ -168,10 +174,16 @@
     "tests/Unit/PosDesktopLoginCountContractTest.php": "2f54d035fac9f026cbef78aa8e3b93f182e518b8a7daf4c70007ec5ae7b7af7c",
     "tests/Unit/PosDesktopLoginCountMigrationTest.php": "100efb2d03efa895d7ab34d4ae115e22eb2fb591069c550819634bbaf37aa2c6",
     "tests/Unit/PosDesktopOperatorBearerPreservationTest.php": "e43bc89e666e78be928a185df270a47894c1f62cc3c697a98dc1f47e297580fb",
-    "tests/Feature/KitAttend/AuthTest.php": "84a1e7e387f5e9e357029de71ae62f62bed2acc5666a36fba6a18086ed05efd0",
-    "tests/Feature/KitAttend/ContractReplayTest.php": "8718783c897ba9a7092d3f23cac9e1481ba555640f58ed20af3ea9b7c74f84f3",
-    "tests/Feature/KitAttend/Pairing/Kp1VectorsTest.php": "5f518bc5bac45a4a10fac68be784b84fdbcd634ba19c76ca4b60fcb21a788fc9",
-    "tests/Feature/KitServerScriptMessagingTest.php": "249b510c7bad7b7cfb8adfb7f5b3f30e8726ce7587a3f2664e6b2e98e12ad0c1",
-    "tests/Feature/KitServerScriptApiTest.php": "e1a96bef748e06452546462496ec06e855574d9751d494d856c7438ea1c931f1"
+    "tests/Feature/Connector/ConnectorSellReturnTest.php": "c4de9ca628fad465283a2244a5566e56e0ff4cfff9e12c5f4a859fa14177f669",
+    "tests/Feature/Connector/CustomerChangesFeedTest.php": "c1ec232fd2cbe087e2ff9a8c6f11a3791e12b0d7351c532475afa571f0152144",
+    "tests/Feature/Connector/DesktopLineFactsTest.php": "52172a63a6c5dc234f77722aeda9a9b776e8d35db641c30c4f7cd6e876b852bb",
+    "tests/Feature/Connector/DesktopReceiptRecoveryTest.php": "f665194f2c51117294e983fe14fdd9c8e1cb8acd11011f829be9c3d1ebc07db9",
+    "tests/Feature/Connector/HeldBillClearTest.php": "3bc62e0a91396a43508c17533e38a37d436996245850a9a8dc51a94032a6dc18",
+    "tests/Feature/Connector/MergeCrossStaffBootstrapTest.php": "092cc349671a7e065806a16ac6ceaaa14569e38e16159e193c9a164b6f8b605a",
+    "tests/Feature/Connector/OfflineSaleComponentHttpTest.php": "7cc9905824c78809775b9ff953ae500882608827ff8aa2491e7d90e4da0b5076",
+    "tests/Feature/Connector/OfflineSaleNewRootTest.php": "e3888aa4480a954c7089c41eb7b5d966041729c0237e00a959db26a4f74aad87",
+    "tests/Feature/Connector/PosDesktopPriceContextEtagTest.php": "c281573a014606d070b8670c105cb15af9d585e1c72c0716a260d4f7fff20a54",
+    "tests/Feature/Connector/PosDesktopSalesPullDiscountTest.php": "5dc2a4908a822e411f0fe8322769d877ea6009fe70279dae0061a7a7fdf20aaf",
+    "tests/Feature/Connector/PosDesktopBootstrapCacheTest.php": "9b8394887d3b19c7ca07be829ee368dff37a3c0746ec0ff6ad34d55f1f520dae"
   }
 }
