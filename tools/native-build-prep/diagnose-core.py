@@ -190,7 +190,8 @@ def main():
         worker = [*(['--preflight'] if args.preflight else []), '--worker', str(index)]
         code = run(['/usr/bin/systemd-run', '--wait', '--pipe', '--unit=' + unit,
                     '-p', 'MemoryMax=2G', '-p', 'MemorySwapMax=0', '-p', 'CPUQuota=75%', '-p', 'TasksMax=192',
-                    '-p', 'RuntimeMaxSec=300', '-p', 'TimeoutStopSec=10', '-p', 'KillMode=control-group',
+                    '-p', 'RuntimeMaxSec=600' if args.preflight else 'RuntimeMaxSec=300',
+                    '-p', 'TimeoutStopSec=10', '-p', 'KillMode=control-group',
                     '/usr/bin/python3', '-I', '-S', Path(__file__), *worker],
                    'case-%03d.log' % index, timeout=360, required=False)
         # Default systemd collection retains FAILED units. Do not --collect:
