@@ -1,0 +1,43 @@
+name: Verify parallel native tooling on Linux
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/native-parallel-20261116]
+    paths:
+      - .github/workflows/native-parallel-tooling.yml
+      - tools/native-parallel-tooling/**
+
+permissions:
+  contents: read
+
+jobs:
+  tooling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [gate-inner, records, runtime, routing, release, build, parallel]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify exact committed tooling capsule
+        run: sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-parallel-tooling/verify.py /srv/kit-native-parallel-tooling
+      - name: Run native tooling contracts on Linux
+        env:
+          NATIVE_SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          cd /srv/kit-native-parallel-tooling
+          sudo python3 -I -S -B "tests/Release/kit-v8-native-$NATIVE_SUITE-test.py" \
+            2>&1 | tee "$RUNNER_TEMP/native-tooling.log"
+      - name: Upload tooling evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: parallel-native-tooling-${{ matrix.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-tooling.log
+          if-no-files-found: warn
+          retention-days: 7
