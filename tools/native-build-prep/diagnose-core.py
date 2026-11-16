@@ -184,16 +184,17 @@ def main():
     # This separate diagnostic job uses fresh standard seeds only and never
     # claims native-gate equivalence or overrides that initializer's guard.
     results = []
+    case_runtime = 600 if args.preflight else 300
     for index, file in enumerate(inventory['files']):
         started = time.monotonic()
         unit = ('kit-core-preflight-%03d.service' if args.preflight else 'kit-core-diagnostic-%03d.service') % index
         worker = [*(['--preflight'] if args.preflight else []), '--worker', str(index)]
         code = run(['/usr/bin/systemd-run', '--wait', '--pipe', '--unit=' + unit,
                     '-p', 'MemoryMax=2G', '-p', 'MemorySwapMax=0', '-p', 'CPUQuota=75%', '-p', 'TasksMax=192',
-                    '-p', 'RuntimeMaxSec=600' if args.preflight else 'RuntimeMaxSec=300',
+                    '-p', 'RuntimeMaxSec=' + str(case_runtime),
                     '-p', 'TimeoutStopSec=10', '-p', 'KillMode=control-group',
                     '/usr/bin/python3', '-I', '-S', Path(__file__), *worker],
-                   'case-%03d.log' % index, timeout=360, required=False)
+                   'case-%03d.log' % index, timeout=case_runtime + 60, required=False)
         # Default systemd collection retains FAILED units. Do not --collect:
         # an OOM result must survive long enough to record its actual cause.
         run(['/usr/bin/systemctl', 'show', unit, '--property=Result,ExecMainCode,ExecMainStatus,MemoryPeak,CPUUsageNSec,MemoryMax,MemorySwapMax,TasksMax,RuntimeMaxUSec'],
