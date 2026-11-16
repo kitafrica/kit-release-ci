@@ -1,7 +1,7 @@
 {
   "format": "kit-native-core-preflight-v1",
-  "source_sha": "9d4e869594dbd894e654f0f3c339fe0892a022dc",
-  "source_tree": "612cc2f433f418b765ca9dcf7ea3988f1a94b4f1",
+  "source_sha": "75cd6d8270ffa29843bedf7aa4176a4caf59cc24",
+  "source_tree": "8f6d211e21f2b39e91fca5bc12d4e68dc987d0bd",
   "files": [
     "tests/Feature/Audit/KodNumberingConcurrencyVerifierTest.php",
     "tests/Unit/AccountingModuleMutationInertiaContractTest.php",
@@ -92,7 +92,9 @@
     "tests/Feature/Connector/OfflineSaleNewRootTest.php",
     "tests/Feature/Connector/PosDesktopPriceContextEtagTest.php",
     "tests/Feature/Connector/PosDesktopSalesPullDiscountTest.php",
-    "tests/Feature/Connector/PosDesktopBootstrapCacheTest.php"
+    "tests/Feature/Connector/PosDesktopBootstrapCacheTest.php",
+    "tests/Unit/InertiaRouteRegistryTest.php",
+    "tests/Feature/KitServerScriptApiTest.php"
   ],
   "file_sha256": {
     "tests/Feature/Audit/KodNumberingConcurrencyVerifierTest.php": "a24d6bd583181a1cce61741caa2b8ad8ece1dca37f08117e0f6b4df7d1dceb19",
@@ -184,6 +186,8 @@
     "tests/Feature/Connector/OfflineSaleNewRootTest.php": "e3888aa4480a954c7089c41eb7b5d966041729c0237e00a959db26a4f74aad87",
     "tests/Feature/Connector/PosDesktopPriceContextEtagTest.php": "c281573a014606d070b8670c105cb15af9d585e1c72c0716a260d4f7fff20a54",
     "tests/Feature/Connector/PosDesktopSalesPullDiscountTest.php": "5dc2a4908a822e411f0fe8322769d877ea6009fe70279dae0061a7a7fdf20aaf",
-    "tests/Feature/Connector/PosDesktopBootstrapCacheTest.php": "9b8394887d3b19c7ca07be829ee368dff37a3c0746ec0ff6ad34d55f1f520dae"
+    "tests/Feature/Connector/PosDesktopBootstrapCacheTest.php": "9b8394887d3b19c7ca07be829ee368dff37a3c0746ec0ff6ad34d55f1f520dae",
+    "tests/Unit/InertiaRouteRegistryTest.php": "d767c706f7c16778385f8217b85b2600db7f80e90bd58c954c395055942f459c",
+    "tests/Feature/KitServerScriptApiTest.php": "8c3ea0db06746104e65cb92b1cad2c59b6821f2ec56e9217f4f0fc406f2fb313"
   }
 }
