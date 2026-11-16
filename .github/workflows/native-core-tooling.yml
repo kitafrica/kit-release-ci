@@ -27,7 +27,11 @@ jobs:
       - name: Run native inner-gate, runtime, routing and records tests on real Linux
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/native-core-tooling/source"
+          sudo install -d -m 0755 /srv/kit-native-tooling
+          sudo cp -a "$RUNNER_TEMP/native-core-tooling/source/." /srv/kit-native-tooling/
+          sudo chown -R root:root /srv/kit-native-tooling
+          sudo chmod -R go-w /srv/kit-native-tooling
+          cd /srv/kit-native-tooling
           sudo python3 -I -S tests/Release/kit-v8-native-gate-inner-test.py \
             2>&1 | tee "$RUNNER_TEMP/native-core-tooling/tooling-tests.log"
           sudo python3 -I -S -B tests/Release/kit-v8-native-runtime-test.py \
