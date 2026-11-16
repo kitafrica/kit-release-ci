@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Private worker transport rejection tests; no secrets, network or build."""
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location('parallel_ci', Path(__file__).with_name('parallel-run.py'))
+P = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(P)
+
+
+class TransportTests(unittest.TestCase):
+    def intake(self, mutate=None, receipt_change=None):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            incoming = root / 'incoming'
+            incoming.mkdir()
+            archive = incoming / 'worker-core-00.tar'
+            member = tarfile.TarInfo('receipt.json')
+            data = b'{"fixture":true}\n'
+            member.size, member.mode, member.uid, member.gid = len(data), 0o400, 0, 0
+            rows = [(member, data)]
+            if mutate:
+                mutate(rows)
+            with tarfile.open(archive, 'w') as output:
+                for item, content in rows:
+                    output.addfile(item, io.BytesIO(content))
+            value = {'format': 'kit-native-worker-transport-v1', 'qualification': '1:1:' + 'a' * 64,
+                     'task': 'core-00', 'archive': archive.name,
+                     'archive_sha256': hashlib.sha256(archive.read_bytes()).hexdigest()}
+            if receipt_change:
+                receipt_change(value)
+            (incoming / 'transport.json').write_text(json.dumps(value))
+            target = root / 'sealed'
+            with patch.object(P, 'qualification', return_value='1:1:' + 'a' * 64):
+                P.import_worker(incoming, target, 'core-00', ('receipt.json',))
+            self.assertEqual((target / 'receipt.json').read_bytes(), data)
+            # Windows needs write permission to remove read-only fixtures.
+            (target / 'receipt.json').chmod(0o600)
+            target.chmod(0o700)
+
+    def test_valid_root_owned_archive_imports(self):
+        self.intake()
+
+    def test_foreign_identity_or_corrupted_bytes_fail(self):
+        for key, value in (('task', 'core-01'), ('qualification', '2:1:' + 'a' * 64),
+                           ('archive', '../worker-core-00.tar'), ('archive_sha256', 'b' * 64),
+                           ('format', 'untrusted')):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.intake(receipt_change=lambda row, key=key, value=value: row.update({key: value}))
+
+    def test_duplicate_or_missing_inventory_fails(self):
+        for mutate in (lambda rows: rows.append(rows[0]), lambda rows: rows.clear(),
+                       lambda rows: setattr(rows[0][0], 'name', '../receipt.json')):
+            with self.subTest(mutation=mutate), self.assertRaises(ValueError):
+                self.intake(mutate=mutate)
+
+    def test_link_writable_or_foreign_owner_fails(self):
+        for key, value in (('mode', 0o644), ('uid', 33), ('gid', 33), ('type', tarfile.SYMTYPE),
+                           ('type', tarfile.LNKTYPE)):
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                self.intake(mutate=lambda rows, key=key, value=value: setattr(rows[0][0], key, value))
+
+    def test_missing_run_binding_fails(self):
+        with patch.dict(os.environ, {}, clear=True), self.assertRaises(ValueError):
+            P.qualification()
+
+    def test_final_job_requires_all_workers_and_one_private_input_intake(self):
+        workflow = (P.CI.REPO / '.github/workflows/native-laravel-parallel.yml').read_text()
+        self.assertIn('needs: workers', workflow)
+        self.assertIn('needs: intake', workflow)
+        self.assertIn('fail-fast: false', workflow)
+        self.assertNotIn('continue-on-error', workflow)
+        self.assertEqual(workflow.count('secrets.KIT_LARAVEL_NATIVE_BASE_URL'), 1)
+        self.assertIn('GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT"', workflow)
+        self.assertIn('merge-multiple: false', workflow)
+
+
+if __name__ == '__main__':
+    unittest.main()
