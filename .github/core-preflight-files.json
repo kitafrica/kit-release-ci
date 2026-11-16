@@ -1,7 +1,7 @@
 {
   "format": "kit-native-core-preflight-v1",
-  "source_sha": "7ff580d20eebeb98be1a6c77d6fb1b6dc6721845",
-  "source_tree": "2c128ebb49da609874e867b457ea1a3eccbcb813",
+  "source_sha": "70b847defde3cac70020d5095f9611c7102cac5f",
+  "source_tree": "d545033999fa805b1124ede05359af62f812dae3",
   "files": [
     "tests/Feature/Audit/KodNumberingConcurrencyVerifierTest.php",
     "tests/Unit/AccountingModuleMutationInertiaContractTest.php",
@@ -142,7 +142,7 @@
     "tests/Feature/AssetManagement/AssetF4VerifierTest.php": "450c89c128c08238fcc750a4c89030063a9e7d6378db57b63799d46debcdfd62",
     "tests/Feature/AssetManagement/AssetMaintenanceTest.php": "bc9b91a31570faaa733b1013fcb9a91b47e352c1e5f529b75ac8100a367154b4",
     "tests/Feature/AssetManagement/AssetRegisterTest.php": "e10a4a1fb89656e86373d63aeacdd3986110f40fd0ca0f6d6822590ec7f2759e",
-    "tests/Feature/AssetManagement/AssetShellFlagTest.php": "b65ab0de1c1ca06915ac33201fbf7cd914da0a518af4aeaf22599df23dd1e092",
+    "tests/Feature/AssetManagement/AssetShellFlagTest.php": "edca9e9cdb63cc338f470b7ad0defa9dc1beabb1aca41eeb488a1c10f69ad944",
     "tests/Feature/AssetManagement/AssetShellTest.php": "c97cc15be9e1542f35ee4490c3a5653743c9ed8e32ba4d257c8b54054fab8cbe",
     "tests/Feature/AssetManagement/DepreciationRunTest.php": "b5fb6cb65335af112d512935e72769a14e7abeb4e749f2837a46af5abdc21fc6",
     "tests/Feature/Connector/PosDesktopProfileCredentialTest.php": "22a643f3fe9226b60b24ec81704b1cb38721b99bafe2f04a150499459d4855bf",
