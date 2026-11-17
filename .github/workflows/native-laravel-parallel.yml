@@ -92,7 +92,9 @@ jobs:
             libargon2-1 libacl1 libapparmor1 libbz2-1.0 libcurl4t64 libedit2 \
             libenchant-2-2 libffi8 libgd3 libgmp10 libgomp1 libldap2 libltdl7 \
             libonig5 libreadline8t64 libsodium23 libsqlite3-0 libssl3t64 \
-            libwrap0 libpq5 libsnmp40t64 imagemagick
+            libwrap0 libpq5 libsnmp40t64 imagemagick poppler-utils
+          test -x /usr/bin/pdftotext
+          /usr/bin/pdftotext -v
           sudo systemctl stop mysql.service mariadb.service postgresql.service apache2.service nginx.service php8.4-fpm.service || true
           sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/ci-run.py frontend \
             --node "$(command -v node)" --npm "$(command -v npm)"
@@ -152,7 +154,9 @@ jobs:
             libargon2-1 libacl1 libapparmor1 libbz2-1.0 libcurl4t64 libedit2 \
             libenchant-2-2 libffi8 libgd3 libgmp10 libgomp1 libldap2 libltdl7 \
             libonig5 libreadline8t64 libsodium23 libsqlite3-0 libssl3t64 \
-            libwrap0 libpq5 libsnmp40t64 imagemagick
+            libwrap0 libpq5 libsnmp40t64 imagemagick poppler-utils
+          test -x /usr/bin/pdftotext
+          /usr/bin/pdftotext -v
           sudo systemctl stop mysql.service mariadb.service postgresql.service apache2.service nginx.service php8.4-fpm.service || true
           sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/ci-run.py frontend \
             --node "$(command -v node)" --npm "$(command -v npm)"
