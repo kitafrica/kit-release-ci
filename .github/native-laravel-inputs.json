@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "5f5024bf8252640a8ad96ead1232e95daf3336c5",
-  "final_tree": "9f32bd3c928e6eadb4caf1ec0c3da1f2e8da9f9e",
+  "final_sha": "07456dfe824ecfa001ea9acc7ff43d7966247e2c",
+  "final_tree": "82a1b918694d945ffb002784e6add55de4b6f906",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,10 +13,10 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "asset_id": 758502474,
-      "bytes": 1788188,
-      "sha256": "dcb9e7783af1bfb93fadea0cff88fb1a6b46ea0ab2a82d8d968573d3d6936552",
-      "name": "delta-dcb9e7783af1bfb9-combined-5f5024bf8252.bundle"
+      "asset_id": 758715062,
+      "bytes": 1800632,
+      "sha256": "fe3b8fd87eefd0c11fa01c254df9a684c7be314dd6ab8dfdacf02a3bc3d4b02f",
+      "name": "delta-fe3b8fd87eefd0c1-combined-07456dfe824e.bundle"
     },
     "composer": {
       "asset_id": 750685915,
