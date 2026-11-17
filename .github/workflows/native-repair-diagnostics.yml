@@ -45,7 +45,8 @@ jobs:
       fail-fast: false
       matrix:
         task:
-          - core-01
+          - core-02
+          - core-05
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
