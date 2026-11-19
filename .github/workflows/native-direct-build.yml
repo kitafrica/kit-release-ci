@@ -59,7 +59,7 @@ jobs:
       - name: Check builder receipt contracts
         run: sudo python3 -I -S -B /srv/kit-native-preparation/source/tests/Release/kit-v8-native-build-test.py
       - name: Build and seal production dependencies and assets
-        run: sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/parallel-run.py direct
+        run: sudo env GITHUB_ACTIONS=true python3 -I -S -B tools/native-build-prep/parallel-run.py direct
       - name: Export release package or diagnostics
         if: always()
         run: sudo python3 -I -S tools/native-build-prep/parallel-run.py collect --directory "$RUNNER_TEMP/direct-result"

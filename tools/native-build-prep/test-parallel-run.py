@@ -9,7 +9,7 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 spec = importlib.util.spec_from_file_location('parallel_ci', Path(__file__).with_name('parallel-run.py'))
 P = importlib.util.module_from_spec(spec)
@@ -80,6 +80,52 @@ class TransportTests(unittest.TestCase):
         self.assertIn('direct-result/direct-transfer.json', workflow)
         self.assertNotIn('contents: write', workflow)
         self.assertNotIn('production-artifact:', workflow)
+
+    def test_preflight_checks_only_exported_source_and_names_the_rejected_path(self):
+        root, candidate = Path('source'), Mock()
+        entry = {'type': 'file'}
+        candidate.G.committed_files.return_value = {'fixture.key': entry, 'runtime.key': entry}
+        candidate.excluded_source.side_effect = lambda name: name == 'fixture.key'
+        candidate.check_artifact_paths.side_effect = ValueError('private key material')
+        with self.assertRaisesRegex(ValueError, 'runtime.key.*private key material'):
+            P.check_tracked_paths(root, 'pinned', candidate)
+        candidate.G.committed_files.assert_called_once_with(root, 'pinned')
+        candidate.check_artifact_paths.assert_called_once_with(root, {'runtime.key': entry})
+
+    def test_direct_archive_handoff_round_trip(self):
+        value = {'final_sha': 'a' * 40, 'final_tree': 'b' * 40, 'retained_proof_sha256': 'c' * 64}
+        record = {'format': 'kit-v8-native-direct-build-v1', 'status': 'direct_artifact_built',
+                  'source': value, 'tests_qualified': False, 'deployment_verified': False, 'gates_proof_sha256': None}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'output'
+            (root / 'logs').mkdir(parents=True)
+            evidence = root / 'production-evidence'
+            evidence.mkdir()
+            receipt = evidence / 'native-direct-build.receipt.json'
+            def execute(argv, path):
+                if 'inspect-frontend' in argv:
+                    path.write_text(json.dumps({'frontend_sha256': 'd' * 64}))
+                    return path
+                self.assertIn('run-direct', argv)
+                receipt.write_text(json.dumps(record))
+                artifact = root / 'artifacts' / ('v8-' + value['final_sha'])
+                artifact.mkdir()
+                (artifact / 'DEPLOYED_COMMIT').write_text(value['final_sha'])
+            dest = Path(temporary) / 'collected'
+            with patch.object(P, 'OUTPUT', root), patch.object(P.RUN, 'execute', side_effect=execute), \
+                    patch.object(P, 'check_export_source'):
+                P.build_artifact(value, {}, ['builder'], root, None)
+                P.collect(dest)
+            transfer = json.loads((dest / 'direct-transfer.json').read_bytes())
+            archive = dest / transfer['archive']
+            self.assertEqual(transfer['archive_sha256'], P.RUN.sha256(archive))
+            with tarfile.open(archive, 'r:gz') as packed:
+                data = packed.extractfile('production-evidence/' + receipt.name).read()
+                self.assertEqual(transfer['receipt_sha256'], hashlib.sha256(data).hexdigest())
+                self.assertEqual(json.loads(data), record)
+                self.assertIn('artifacts/v8-' + value['final_sha'] + '/DEPLOYED_COMMIT', packed.getnames())
+            for path in root.glob('*.json'):
+                path.chmod(0o600)
 
     def test_already_pinned_delta_needs_no_download(self):
         with tempfile.TemporaryDirectory() as directory:

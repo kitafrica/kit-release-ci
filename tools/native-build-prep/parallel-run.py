@@ -139,6 +139,8 @@ def final(directory):
 
 
 def build_artifact(value, shared, builder, source, gate_proof):
+    if gate_proof is None:
+        check_export_source(source, value['final_sha'])
     frontend_path = RUN.execute([*builder, 'inspect-frontend', '--node-bin', '/usr/bin/node',
                                  '--npm-cli', '/usr/bin/npm'], OUTPUT / 'logs/frontend.json')
     frontend = json.loads(frontend_path.read_text())
@@ -184,6 +186,23 @@ def build_artifact(value, shared, builder, source, gate_proof):
               'gates_proof_sha256': RUN.sha256(gate_proof), 'build_proof_sha256': RUN.sha256(proof),
               'archive': archive_path.name, 'archive_sha256': RUN.sha256(archive_path),
               'production_artifact_verified': True, 'deployment_verified': False})
+
+
+def check_export_source(source, commit):
+    builder_spec = importlib.util.spec_from_file_location('candidate_builder', source / 'deploy/production/kit-v8-native-build.py')
+    candidate = importlib.util.module_from_spec(builder_spec)
+    builder_spec.loader.exec_module(candidate)
+    check_tracked_paths(source, commit, candidate)
+
+
+def check_tracked_paths(source, commit, candidate):
+    tracked = candidate.G.committed_files(source, commit)
+    for relative, entry in tracked.items():
+        if not candidate.excluded_source(relative):
+            try:
+                candidate.check_artifact_paths(source, {relative: entry})
+            except ValueError as error:
+                raise ValueError(f'Production source export rejected {relative!r}: {error}') from error
 
 
 def collect(directory):
