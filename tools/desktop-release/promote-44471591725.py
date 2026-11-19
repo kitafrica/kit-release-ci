@@ -56,7 +56,7 @@ pins = {exe: '1f7aaaa0859adb3f3e9b6e43e1089aedfc361a0706351b897ce671d4368dc14f',
         startup: 'e5f80dab6e497b1040ac41bf138f5e879f73b5ab288ed56b0a11cb820ca899e0'}
 base = 'https://pos.kit.africa/downloads/pos-desktop/3.6.6/'
 feed = 'https://pos.kit.africa/pos-desktop/updates/latest.yml'
-archive = stage / 'package.zip'
+archive = stage / 'package.verified.zip'
 require(digest(archive) == archive_hash, 'CI archive changed')
 target = root / version
 with tempfile.TemporaryDirectory(dir=root, prefix='.stage-366-') as scratch:
@@ -75,8 +75,6 @@ with tempfile.TemporaryDirectory(dir=root, prefix='.stage-366-') as scratch:
     require(remote['version'] == '1.2.6' and remote['releaseVerified'] and remote['bundled'] and remote['pin'] == 'production', 'Kit Remote mismatch')
     files = {key: {'file': version + '/' + name, 'size': (work / name).stat().st_size, 'sha256': pins[name],
                    'sha512': digest(work / name, 'sha512')} for key, name in [('installer', exe), ('blockmap', block), ('update', 'latest.yml')]}
-    with (stage / 'installer-check.tmp').open('wb') as unused:
-        pass
     check = stage / 'installer-check.tmp'
     fetch('https://remote.kit.africa/downloads/1.2.6/Kit-Remote-Setup-1.2.6-x64.exe', check)
     require(digest(check) == remote['sha256'] and check.stat().st_size == remote['size'], 'Kit Remote public bytes differ')
