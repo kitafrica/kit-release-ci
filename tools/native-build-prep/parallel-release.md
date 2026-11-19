@@ -47,6 +47,8 @@ and candidate readiness. This workflow does not deploy.
 
 ## Pin and dispatch
 
+Intake records its hosted image version and the digest of the unmodified dpkg status file. Workers and the final builder check both before downloading inputs or provisioning. A mismatch rejects that runner; it does not relax the final verification of the provisioned toolchains. During a hosted image rollout, wait for a consistent fleet before qualifying again.
+
 1. Integrate the reviewed backend native-tool changes into the final clean
    candidate. Push that exact backend commit and obtain its tree hash.
 2. Stage that commit using the existing private delta-bundle helper. Update

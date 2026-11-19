@@ -74,13 +74,25 @@ class TransportTests(unittest.TestCase):
 
     def test_final_job_requires_all_workers_and_one_private_input_intake(self):
         workflow = (P.CI.REPO / '.github/workflows/native-laravel-parallel.yml').read_text()
-        self.assertIn('needs: workers', workflow)
+        self.assertIn('needs: [intake, workers]', workflow)
+        self.assertEqual(workflow.count('runner-baseline.py check'), 2)
+        self.assertEqual(workflow.count('runner-baseline.py record'), 1)
         self.assertIn('needs: intake', workflow)
         self.assertIn('fail-fast: false', workflow)
         self.assertNotIn('continue-on-error', workflow)
         self.assertEqual(workflow.count('secrets.KIT_LARAVEL_NATIVE_BASE_URL'), 1)
         self.assertIn('GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT"', workflow)
         self.assertIn('merge-multiple: false', workflow)
+
+    def test_hosted_image_and_package_baseline(self):
+        baseline = P.CI.module('runner-baseline')
+        expected = baseline.identity('20261116.376.1', b'packages')
+        baseline.verify(expected, baseline.identity('20261116.376.1', b'packages'))
+        for version, packages in [('20261111.370.1', b'packages'), ('20261116.376.1', b'changed')]:
+            with self.assertRaises(ValueError):
+                baseline.verify(expected, baseline.identity(version, packages))
+        with self.assertRaises(ValueError):
+            baseline.identity('', b'packages')
 
 
 if __name__ == '__main__':
