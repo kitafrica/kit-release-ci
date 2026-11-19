@@ -72,6 +72,24 @@ class TransportTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True), self.assertRaises(ValueError):
             P.qualification()
 
+    def test_direct_build_is_separate_and_never_publishes_a_qualified_artifact(self):
+        workflow = (P.CI.REPO / '.github/workflows/native-direct-build.yml').read_text()
+        self.assertNotIn('matrix:', workflow)
+        self.assertNotIn('needs:', workflow)
+        self.assertIn('parallel-run.py direct', workflow)
+        self.assertIn('direct-result/direct-transfer.json', workflow)
+        self.assertNotIn('contents: write', workflow)
+        self.assertNotIn('production-artifact:', workflow)
+
+    def test_already_pinned_delta_needs_no_download(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / P.CI.FILENAMES['delta']).write_bytes(b'fixture')
+            entry = {'sha256': hashlib.sha256(b'fixture').hexdigest()}
+            with patch.object(P.CI, 'inputs', return_value={'inputs': {'delta': entry}}), patch.object(P.CI, 'module') as load:
+                P.CI.refresh_delta(P.CI.SimpleNamespace(directory=root))
+                load.assert_not_called()
+
     def test_sealed_inputs_must_match_current_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

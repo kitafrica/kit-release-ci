@@ -1,0 +1,27 @@
+name: Prepare native PHP build host
+description: Install and verify the pinned isolated native runtime and source
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      with:
+        node-version: '24.19.0'
+    - name: Provision isolated native VM
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+          mariadb-server mariadb-client bubblewrap binutils jq rsync unzip curl \
+          libargon2-1 libacl1 libapparmor1 libbz2-1.0 libcurl4t64 libedit2 \
+          libenchant-2-2 libffi8 libgd3 libgmp10 libgomp1 libldap2 libltdl7 \
+          libonig5 libreadline8t64 libsodium23 libsqlite3-0 libssl3t64 \
+          libwrap0 libpq5 libsnmp40t64 imagemagick poppler-utils
+        test -x /usr/bin/pdftotext
+        /usr/bin/pdftotext -v
+        sudo systemctl stop mysql.service mariadb.service postgresql.service apache2.service nginx.service php8.4-fpm.service || true
+        sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/ci-run.py frontend \
+          --node "$(command -v node)" --npm "$(command -v npm)"
+        /usr/bin/docker compose version
+    - name: Verify exact source, runtime and retained custody
+      shell: bash
+      run: sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/ci-run.py prepare --directory "$RUNNER_TEMP/native-inputs"

@@ -1,0 +1,85 @@
+name: Build pinned Laravel production package directly
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact approved candidate in the committed private-input manifest
+        required: true
+        type: string
+      sealed_input_run:
+        description: Prior first-attempt private intake (empty to use staged URLs)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: native-direct-package
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Require the pinned source
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: test "$SOURCE_SHA" = "$(jq -er .final_sha .github/native-laravel-inputs.json)"
+      - name: Retrieve sealed private files
+        if: inputs.sealed_input_run != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-inputs-${{ inputs.sealed_input_run }}-1
+          run-id: ${{ inputs.sealed_input_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/native-inputs
+      - name: Refresh only the source delta if its pin changed
+        if: inputs.sealed_input_run != ''
+        env:
+          KIT_LARAVEL_NATIVE_DELTA_URL: ${{ secrets.KIT_LARAVEL_NATIVE_DELTA_URL }}
+        run: python3 -I -S tools/native-build-prep/ci-run.py refresh_delta --directory "$RUNNER_TEMP/native-inputs"
+      - name: Retrieve fresh private inputs
+        if: inputs.sealed_input_run == ''
+        env:
+          KIT_LARAVEL_NATIVE_BASE_URL: ${{ secrets.KIT_LARAVEL_NATIVE_BASE_URL }}
+          KIT_LARAVEL_NATIVE_DELTA_URL: ${{ secrets.KIT_LARAVEL_NATIVE_DELTA_URL }}
+          KIT_LARAVEL_NATIVE_RUNTIME_URL: ${{ secrets.KIT_LARAVEL_NATIVE_RUNTIME_URL }}
+          KIT_LARAVEL_NATIVE_RETAINED_URL: ${{ secrets.KIT_LARAVEL_NATIVE_RETAINED_URL }}
+          KIT_LARAVEL_NATIVE_COMPOSER_URL: ${{ secrets.KIT_LARAVEL_NATIVE_COMPOSER_URL }}
+        run: python3 -I -S tools/native-build-prep/ci-run.py download --directory "$RUNNER_TEMP/native-inputs"
+      - name: Verify all five input files
+        run: python3 -I -S tools/native-build-prep/ci-run.py verify_inputs --directory "$RUNNER_TEMP/native-inputs"
+      - uses: ./.github/actions/native-prepare
+      - name: Check builder receipt contracts
+        run: sudo python3 -I -S -B /srv/kit-native-preparation/source/tests/Release/kit-v8-native-build-test.py
+      - name: Build and seal production dependencies and assets
+        run: sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/parallel-run.py direct
+      - name: Export release package or diagnostics
+        if: always()
+        run: sudo python3 -I -S tools/native-build-prep/parallel-run.py collect --directory "$RUNNER_TEMP/direct-result"
+      - name: Upload direct package and its receipt
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: native-direct-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/direct-result/native-direct-*.tar.gz
+            ${{ runner.temp }}/direct-result/direct-transfer.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Preserve failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: direct-build-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/direct-result/logs
+            ${{ runner.temp }}/direct-result/production-evidence
+          if-no-files-found: warn
+          retention-days: 7

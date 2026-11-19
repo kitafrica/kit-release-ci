@@ -135,6 +135,10 @@ def final(directory):
     RUN.execute([*release, 'validate-build-only', '--proof', gate_proof, '--source-root', source,
                  '--runtime-sha256', value['runtime_sha256'],
                  '--retained-proof-sha256', value['retained_proof_sha256']], OUTPUT / 'logs/gates-validation.json')
+    build_artifact(value, shared, builder, source, gate_proof)
+
+
+def build_artifact(value, shared, builder, source, gate_proof):
     frontend_path = RUN.execute([*builder, 'inspect-frontend', '--node-bin', '/usr/bin/node',
                                  '--npm-cli', '/usr/bin/npm'], OUTPUT / 'logs/frontend.json')
     frontend = json.loads(frontend_path.read_text())
@@ -144,7 +148,27 @@ def final(directory):
             'frontend': {'node_bin': '/usr/bin/node', 'npm_cli': '/usr/bin/npm', 'sha256': frontend['frontend_sha256']},
             'gates_proof': str(gate_proof), 'retained_proof_sha256': value['retained_proof_sha256'],
             'artifact_dir': str(artifact), 'evidence_dir': str(OUTPUT / 'production-evidence')}
+    if gate_proof is None:
+        del spec['gates_proof']
+        spec['format'] = 'kit-v8-native-direct-build-spec-v1'
     RUN.write(OUTPUT / 'build.spec.json', spec)
+    if gate_proof is None:
+        RUN.execute([*builder, 'run-direct', '--spec', OUTPUT / 'build.spec.json'], OUTPUT / 'logs/build-run.json')
+        receipt = OUTPUT / 'production-evidence/native-direct-build.receipt.json'
+        record = json.loads(receipt.read_bytes())
+        require(record['format'] == 'kit-v8-native-direct-build-v1' and record['status'] == 'direct_artifact_built'
+                and record['tests_qualified'] is False and record['deployment_verified'] is False
+                and record['gates_proof_sha256'] is None and record['source']['final_sha'] == value['final_sha']
+                and record['source']['final_tree'] == value['final_tree'], 'Direct receipt does not match the candidate')
+        archive_path = OUTPUT / ('native-direct-' + value['final_sha'] + '.tar.gz')
+        with tarfile.open(archive_path, 'x:gz', format=tarfile.PAX_FORMAT) as archive:
+            for name in ('artifacts', 'production-evidence'):
+                archive.add(OUTPUT / name, arcname=name)
+        RUN.write(OUTPUT / 'direct-transfer.json', {'format': 'kit-native-direct-transfer-v1',
+                  'final_sha': value['final_sha'], 'final_tree': value['final_tree'], 'tests_qualified': False,
+                  'deployment_verified': False, 'receipt_sha256': RUN.sha256(receipt),
+                  'archive': archive_path.name, 'archive_sha256': RUN.sha256(archive_path)})
+        return
     RUN.execute([*builder, 'plan', '--spec', OUTPUT / 'build.spec.json'], OUTPUT / 'logs/build-plan.json')
     RUN.execute([*builder, 'run', '--spec', OUTPUT / 'build.spec.json'], OUTPUT / 'logs/build-run.json')
     proof = OUTPUT / 'production-evidence/native-build.proof.json'
@@ -181,12 +205,15 @@ def collect(directory):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=('worker', 'final', 'collect'))
+    parser.add_argument('action', choices=('worker', 'final', 'direct', 'collect'))
     parser.add_argument('--task')
     parser.add_argument('--directory', type=Path)
     args = parser.parse_args()
     if args.action == 'worker':
         worker(args.task)
+    elif args.action == 'direct':
+        value, shared, _, builder, _ = prepare()
+        build_artifact(value, shared, builder, CI.WORK / 'source', None)
     elif args.action == 'final':
         final(args.directory)
     else:

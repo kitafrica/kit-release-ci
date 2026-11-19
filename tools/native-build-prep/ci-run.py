@@ -38,7 +38,7 @@ def inputs():
     value = json.loads((REPO / '.github/native-laravel-inputs.json').read_text())
     require(value['format'] == 'kit-native-ci-inputs-v1' and set(value['inputs']) == set(NAMES),
             'All five independently pinned native inputs are required')
-    require(value['final_sha'] == '21f5228cda5aac75c3e88f85df98dc209a982f45', 'Wrong combined candidate')
+    require(value['final_sha'] == '2108d293156abf3c382856431e41264a52e435ee', 'Wrong combined candidate')
     return value
 
 
@@ -76,6 +76,18 @@ def download(args):
         else:
             intake.download(SimpleNamespace(url_env=secret, output=args.directory / FILENAMES[key], sha256=entry['sha256']))
     print('All five pinned private native inputs downloaded.', flush=True)
+
+
+def refresh_delta(args):
+    pin = inputs()['inputs']['delta']['sha256']
+    path = args.directory / FILENAMES['delta']
+    require(not path.is_symlink() and path.is_file(), 'Invalid prior source delta')
+    with path.open('rb') as stream:
+        if hashlib.file_digest(stream, 'sha256').hexdigest() == pin:
+            return
+    temp = path.with_suffix('.new')
+    module('linux-intake').download(SimpleNamespace(url_env=NAMES['delta'], output=temp, sha256=pin))
+    temp.replace(path)
 
 
 def verify_inputs(args):
@@ -179,7 +191,7 @@ def collect(args):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=('download', 'verify_inputs', 'prepare', 'frontend', 'build', 'collect'))
+    parser.add_argument('command', choices=('download', 'verify_inputs', 'refresh_delta', 'prepare', 'frontend', 'build', 'collect'))
     parser.add_argument('--directory', type=Path)
     parser.add_argument('--node', type=Path)
     parser.add_argument('--npm', type=Path)
