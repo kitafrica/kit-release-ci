@@ -1,6 +1,6 @@
 """One-shot direct POS handoff for the pinned November 19, 2026 production release."""
 import hashlib
-import http.client
+from http.client import HTTPConnection
 import json
 import os
 from pathlib import Path
@@ -94,7 +94,7 @@ def route(before, after, restore=False):
 
 def http(path, internal=False):
     if internal:
-        conn = http.client.HTTPConnection('127.0.0.1', 8098, timeout=5)
+        conn = HTTPConnection('127.0.0.1', 8098, timeout=5)
         try:
             conn.request('GET', path, headers={'Host': 'localhost'})
             response = conn.getresponse()
