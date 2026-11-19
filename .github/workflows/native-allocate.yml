@@ -1,0 +1,57 @@
+name: Allocate matching native VM
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        required: true
+        type: string
+      baseline:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  allocation-1:
+    uses: ./.github/workflows/native-execute.yml
+    with:
+      task: ${{ inputs.task }}
+      baseline: ${{ inputs.baseline }}
+  allocation-2:
+    needs: allocation-1
+    if: needs.allocation-1.outputs.match == 'false'
+    uses: ./.github/workflows/native-execute.yml
+    with:
+      task: ${{ inputs.task }}
+      baseline: ${{ inputs.baseline }}
+  allocation-3:
+    needs: allocation-2
+    if: needs.allocation-2.outputs.match == 'false'
+    uses: ./.github/workflows/native-execute.yml
+    with:
+      task: ${{ inputs.task }}
+      baseline: ${{ inputs.baseline }}
+  allocation-4:
+    needs: allocation-3
+    if: needs.allocation-3.outputs.match == 'false'
+    uses: ./.github/workflows/native-execute.yml
+    with:
+      task: ${{ inputs.task }}
+      baseline: ${{ inputs.baseline }}
+  allocation-5:
+    needs: allocation-4
+    if: needs.allocation-4.outputs.match == 'false'
+    uses: ./.github/workflows/native-execute.yml
+    with:
+      task: ${{ inputs.task }}
+      baseline: ${{ inputs.baseline }}
+  allocation-6:
+    needs: allocation-5
+    if: needs.allocation-5.outputs.match == 'false'
+    uses: ./.github/workflows/native-execute.yml
+    with:
+      task: ${{ inputs.task }}
+      baseline: ${{ inputs.baseline }}
+      last: true

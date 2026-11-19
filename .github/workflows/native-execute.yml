@@ -1,0 +1,42 @@
+name: Check VM and execute native task
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        required: true
+        type: string
+      baseline:
+        required: true
+        type: string
+      last:
+        type: boolean
+        default: false
+    outputs:
+      match:
+        value: ${{ jobs.execute.outputs.match }}
+
+permissions:
+  contents: read
+
+jobs:
+  execute:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    outputs:
+      match: ${{ steps.baseline.outputs.match }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Admit only a matching fresh VM
+        id: baseline
+        env:
+          INTAKE_BASELINE: ${{ inputs.baseline }}
+          LAST_ALLOCATION: ${{ inputs.last }}
+        run: python3 -I -S tools/native-build-prep/runner-baseline.py allocate
+      - name: Execute required native task
+        if: steps.baseline.outputs.match == 'true'
+        uses: ./.github/actions/native-execute
+        with:
+          task: ${{ inputs.task }}

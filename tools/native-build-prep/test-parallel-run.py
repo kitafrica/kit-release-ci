@@ -75,14 +75,37 @@ class TransportTests(unittest.TestCase):
     def test_final_job_requires_all_workers_and_one_private_input_intake(self):
         workflow = (P.CI.REPO / '.github/workflows/native-laravel-parallel.yml').read_text()
         self.assertIn('needs: [intake, workers]', workflow)
-        self.assertEqual(workflow.count('runner-baseline.py check'), 2)
+        self.assertEqual(workflow.count('uses: ./.github/workflows/native-allocate.yml'), 2)
         self.assertEqual(workflow.count('runner-baseline.py record'), 1)
         self.assertIn('needs: intake', workflow)
         self.assertIn('fail-fast: false', workflow)
         self.assertNotIn('continue-on-error', workflow)
         self.assertEqual(workflow.count('secrets.KIT_LARAVEL_NATIVE_BASE_URL'), 1)
-        self.assertIn('GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT"', workflow)
-        self.assertIn('merge-multiple: false', workflow)
+        executor = (P.CI.REPO / '.github/workflows/native-execute.yml').read_text()
+        action = (P.CI.REPO / '.github/actions/native-execute/action.yml').read_text()
+        allocator = (P.CI.REPO / '.github/workflows/native-allocate.yml').read_text()
+        self.assertIn("if: steps.baseline.outputs.match == 'true'", executor)
+        self.assertIn('runner-baseline.py allocate', executor)
+        self.assertIn('GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT"', action)
+        self.assertIn('merge-multiple: false', action)
+        self.assertNotIn('continue-on-error', allocator + executor + action)
+        for previous in range(1, 6):
+            self.assertIn(f"needs: allocation-{previous}\n    if: needs.allocation-{previous}.outputs.match == 'false'", allocator)
+        self.assertEqual(allocator.count('last: true'), 1)
+        self.assertTrue(allocator.rstrip().endswith('last: true'))
+
+    def test_allocation_retries_only_different_baselines_and_exhaustion_fails(self):
+        baseline = P.CI.module('runner-baseline')
+        expected = baseline.identity('1.2', b'packages')
+        for phase in ('false', 'true'):
+            self.assertEqual(baseline.allocate(expected, expected, phase), 'true')
+        for actual in (baseline.identity('1.3', b'packages'), baseline.identity('1.2', b'other')):
+            self.assertEqual(baseline.allocate(expected, actual, 'false'), 'false')
+            with self.assertRaises(ValueError):
+                baseline.allocate(expected, actual, 'true')
+        for broken, phase in [('', 'false'), (expected, '')]:
+            with self.assertRaises(ValueError):
+                baseline.allocate(broken, expected, phase)
 
     def test_hosted_image_and_package_baseline(self):
         baseline = P.CI.module('runner-baseline')

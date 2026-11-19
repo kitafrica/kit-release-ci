@@ -1,0 +1,94 @@
+name: Execute admitted native qualification task
+description: Provision a fresh VM and run one worker or the pristine production builder.
+inputs:
+  task:
+    required: true
+    description: Native worker name or production-artifact
+runs:
+  using: composite
+  steps:
+    - name: Check transport and workflow contracts
+      shell: bash
+      run: python3 -I -S -B tools/native-build-prep/test-parallel-run.py
+    - name: Download this invocation's independently pinned private inputs
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: native-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/native-inputs
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      with:
+        node-version: '24.19.0'
+    - name: Provision isolated native VM
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+          mariadb-server mariadb-client bubblewrap binutils jq rsync unzip curl \
+          libargon2-1 libacl1 libapparmor1 libbz2-1.0 libcurl4t64 libedit2 \
+          libenchant-2-2 libffi8 libgd3 libgmp10 libgomp1 libldap2 libltdl7 \
+          libonig5 libreadline8t64 libsodium23 libsqlite3-0 libssl3t64 \
+          libwrap0 libpq5 libsnmp40t64 imagemagick poppler-utils
+        test -x /usr/bin/pdftotext
+        /usr/bin/pdftotext -v
+        sudo systemctl stop mysql.service mariadb.service postgresql.service apache2.service nginx.service php8.4-fpm.service || true
+        sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/ci-run.py frontend \
+          --node "$(command -v node)" --npm "$(command -v npm)"
+        /usr/bin/docker compose version
+    - name: Verify exact source, runtime and retained custody
+      shell: bash
+      run: sudo env GITHUB_ACTIONS=true python3 -I -S tools/native-build-prep/ci-run.py prepare --directory "$RUNNER_TEMP/native-inputs"
+    - name: Run isolated required native worker
+      if: inputs.task != 'production-artifact'
+      env:
+        NATIVE_TASK: ${{ inputs.task }}
+      shell: bash
+      run: |
+        sudo env GITHUB_ACTIONS=true GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \
+          python3 -I -S tools/native-build-prep/parallel-run.py worker --task "$NATIVE_TASK"
+    - name: Collect private worker evidence
+      if: always() && inputs.task != 'production-artifact'
+      shell: bash
+      run: sudo python3 -I -S tools/native-build-prep/parallel-run.py collect --directory "$RUNNER_TEMP/native-result"
+    - name: Transfer successful sealed worker evidence
+      if: success() && inputs.task != 'production-artifact'
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      with:
+        name: native-worker-${{ inputs.task }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/native-result/transfer
+        if-no-files-found: error
+        retention-days: 7
+    - name: Preserve worker diagnostics
+      if: always() && inputs.task != 'production-artifact'
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      with:
+        name: native-diagnostic-${{ inputs.task }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/native-result/logs
+          ${{ runner.temp }}/native-result/evidence
+        if-no-files-found: warn
+        retention-days: 7
+    - name: Download this invocation's complete worker evidence
+      if: inputs.task == 'production-artifact'
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        pattern: native-worker-*-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/native-workers
+        merge-multiple: false
+    - name: Aggregate exact coverage and build fresh locked production dependencies
+      if: inputs.task == 'production-artifact'
+      shell: bash
+      run: |
+        sudo env GITHUB_ACTIONS=true GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \
+          python3 -I -S tools/native-build-prep/parallel-run.py final --directory "$RUNNER_TEMP/native-workers"
+    - name: Collect final receipts and diagnostics
+      if: always() && inputs.task == 'production-artifact'
+      shell: bash
+      run: sudo python3 -I -S tools/native-build-prep/parallel-run.py collect --directory "$RUNNER_TEMP/native-result"
+    - name: Upload qualified native artifact and proof
+      if: always() && inputs.task == 'production-artifact'
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      with:
+        name: combined-laravel-native-parallel-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/native-result
+        if-no-files-found: warn
+        retention-days: 7
