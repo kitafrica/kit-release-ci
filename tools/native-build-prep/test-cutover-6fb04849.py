@@ -10,6 +10,15 @@ spec.loader.exec_module(handoff)
 
 
 class HandoffProbes(unittest.TestCase):
+    def test_index_order_exception_preserves_full_index_definitions(self):
+        left = '  KEY `mobile_external_identity_pending_index` (`user_id`,`pending_until`),'
+        right = '  KEY `mobile_app_external_identities_user_id_foreign` (`user_id`),'
+        live = '\n'.join(('columns', left, right, 'constraints'))
+        fixture = '\n'.join(('columns', right, left, 'constraints'))
+        self.assertTrue(handoff.matches_index_declaration_order(live, fixture))
+        for changed in (live.replace('pending_until', 'unrelated'), live.replace('constraints',''), live.replace('KEY','UNIQUE KEY')):
+            self.assertFalse(handoff.matches_index_declaration_order(changed, fixture))
+
     def test_internal_security_hold(self):
         with patch.object(handoff, 'HTTPConnection') as factory:
             conn = factory.return_value

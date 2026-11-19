@@ -269,5 +269,61 @@ def run():
         scratch.rmdir()
 
 
+def matches_index_declaration_order(live, rehearsed):
+    pending = '  KEY `mobile_external_identity_pending_index` (`user_id`,`pending_until`),'
+    foreign = '  KEY `mobile_app_external_identities_user_id_foreign` (`user_id`),'
+    pair = pending + '\n' + foreign
+    return live.count(pair) == 1 and live.replace(pair, foreign + '\n' + pending, 1) == rehearsed
+
+
+def finish_reviewed_ddl():
+    import fcntl
+    import importlib.util
+    global WORK
+    need(os.geteuid()==0 and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,'Use isolated root Python')
+    need(os.path.samestat(os.fstat(9),Path('/run/lock/kit-v8-production-release.lock').stat()),'Wrong lock')
+    fcntl.flock(9,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    WORK=Path(tempfile.mkdtemp(prefix='finish-live-handoff-',dir=CTRL))
+    marker=Path((CTRL/'live-ddl-started').read_text());need(marker==CTRL/'live-handoff-ueh_bbm5','Unexpected original handoff')
+    need(digest((PREP/'preparation-manifest.json').read_bytes())==HASH and digest(ROUTER.read_bytes())=='bbf5e41d9d74e178ea312a3db46f852971bb7367a541633127ff9846d1de9a15','Route controls changed')
+    pins=json.loads((PREP/'preparation-manifest.json').read_bytes())['files']
+    for name,pin in pins.items():need(Path(name).name==name and digest((PREP/name).read_bytes())==pin,'Preparation changed')
+    for active,prepared in [('/etc/nginx/conf.d/09-kit-v8-green-pos.conf','migration-main.conf'),('/etc/nginx/conf.d/09-kit-v8-server-scripts-internal.v8-e439689a.conf','hold-internal-gateway.conf'),('/usr/local/libexec/kit-ai-voice-artisan','retained-voice-wrapper.sh')]:
+        need(digest(Path(active).read_bytes())==pins[prepared],'Live route not in reviewed migration hold')
+    for path,internal in [('/mobile-app/v1/apartment',False),('/internal/server-scripts/gateway',True)]:
+        status,headers,_=http(path,internal);need(status==503 and headers.get('retry-after')=='60','Security hold differs')
+    need(health(OLD),'Ordinary POS not healthy');status,_,feed=http('/pos-desktop/updates/latest.yml');need(status==200 and re.search(rb'(?m)^version:\s*3\.6\.6\s*$',feed),'Desktop feed differs')
+    old=[unit(role,OLD) for role in ROLES];new=[unit(role,NEW) for role in ROLES]
+    need(all(state(u)=='inactive' and state(u,'UnitFileState')=='disabled' for u in old+new),'Unexpected producer authority')
+    verify_old_cli_absent()
+    migrations=json.loads((PREP/'migration-source-manifest.json').read_bytes())['migrations'];names=[r['migration'] for r in migrations]
+    need(len(names)==len(set(names))==9 and all(re.fullmatch('[a-z0-9_]+',n) for n in names),'Invalid manifest')
+    for row in migrations:
+        log=json.loads((marker/(row['migration']+'.log')).read_bytes().strip().splitlines()[-1]);need(log['candidate_commit']==NEW and log['exit_code']==0 and log['migration']==row['migration'],'Missing migration execution receipt')
+    ledger=sql('SELECT migration FROM migrations WHERE migration IN ('+','.join("'"+n+"'" for n in names)+') ORDER BY migration;')
+    need(ledger.splitlines()==sorted(names),'Ledger mismatch')
+    fixture='kitrehearsal6fb04849';before=json.loads((CTRL/'migration-schema-comparison-before.json').read_bytes());expected=before[fixture]['schema_hashes'];actual=snapshot('kit',expected);different={n for n in expected if expected[n]!=actual[n]};table='mobile_app_external_identities'
+    need(different=={table} and expected['transactions']==before['kit']['schema_hashes']['transactions'],'Unexpected schema differences')
+    def create(database):return re.sub(r'(?<= )AUTO_INCREMENT=[0-9]+ ','',sql('SHOW CREATE TABLE '+table+';',database).split('\t',1)[1].strip())
+    sql_live,sql_rehearsed=create('kit'),create(fixture)
+    need(digest(sql_rehearsed.encode())==expected[table] and digest(sql_live.encode())==actual[table] and matches_index_declaration_order(sql_live,sql_rehearsed),'Not the exact two adjacent index declarations')
+    deployed=one('native-candidate-audit.*/deployed-spec-prepared.json');spec=json.loads(deployed.read_bytes());tool=CTRL/'validated-source/deploy/production/kit-v8-native-runtime.py';loader=importlib.util.spec_from_file_location('release_runtime',tool);runtime=importlib.util.module_from_spec(loader);loader.loader.exec_module(runtime)
+    runtime.nginx_identity(dict(spec['nginx'],config=str(PREP/'candidate-main.conf')),{'release_dir':str(RELEASE),'commit':NEW})
+    write(CTRL/'live-schema-verified.json',json.dumps({'candidate':NEW,'reviewed_migrations':9,'matches_rehearsal':True,'transactions_unchanged':True,'index_declaration_order_only':table,'actual':actual,'rehearsal':expected}).encode());event('nine live migrations and complete schema verified; no DDL replayed')
+    exposed=False
+    try:
+        call(['systemctl','start',*new[1:]]);need(all(state(u)=='active' for u in new[1:]) and state(new[0])=='inactive','Worker handoff refused')
+        route('fence','candidate');exposed=True;until(lambda:health(NEW),15,'Public identity did not switch');event('public main release verified '+NEW)
+        status,headers,_=http('/internal/server-scripts/gateway',True);need(status==403 and headers.get('x-kit-release')==NEW,'Gateway guard differs')
+        status,_,body=http('/pos-desktop/updates/latest.yml');need(status==200 and digest(body)==digest(feed),'Feed changed')
+        call(['systemctl','start',new[0]]);call(['systemctl','enable',unit('fpm',NEW),*new]);need(all(state(u)=='active' for u in new) and all(state(u)=='inactive' for u in old),'Consumer handoff differs');event('new scheduler active and old consumers inactive')
+        record=call([*PY,str(tool),'audit','--spec',str(deployed)],timeout=360);need(json.loads(record)['mode']=='deployed','Deployed audit missing');write(WORK/'deployed-audit.json',record);event('deployed audit passed')
+    except BaseException:
+        if exposed:route('candidate','emergency');event('post-DDL scoped recovery active')
+        raise
+
+
 if __name__=='__main__':
-    run()
+    if sys.argv[1:]==['--finish-verified-ddl']:finish_reviewed_ddl()
+    elif len(sys.argv)==1:run()
+    else:raise SystemExit('Unknown operation')
