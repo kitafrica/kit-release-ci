@@ -63,9 +63,13 @@ def stage():
     need(set(links)=={'bootstrap/cache','storage/framework','public/download','public/downloads','storage/app','storage/logs'},'Unexpected retained bindings')
     need(set(spec['protected_files'])=={'storage/oauth-private.key','storage/oauth-public.key'},'Unexpected protected files')
     protected = {'.env':spec['env_sha256'],**spec['protected_files']}
+    inventory=json.loads((artifact.parents[1]/'production-evidence/artifact.inventory.json').read_bytes())['files']
     for name,digest in protected.items():
         root_input(old/name)
-        need(sha(old/name)==digest and not os.path.lexists(artifact/name),'Protected input differs')
+        need(sha(old/name)==digest,'Retained protected input differs')
+        if os.path.lexists(artifact/name):
+            need(name=='storage/oauth-public.key' and inventory[name]['type']=='file' and not (artifact/name).is_symlink() and
+                 sha(artifact/name)==inventory[name]['sha256'],'Unexpected protected-file placeholder')
     for name,target in links.items():
         need((old/name).is_symlink() and os.readlink(old/name)==target and Path(target).is_dir(),'Retained runtime binding differs')
         if os.path.lexists(artifact/name):
@@ -108,6 +112,7 @@ def stage():
         path.symlink_to(target.replace(OLD,NEW),target_is_directory=True)
     for name,digest in protected.items():
         path=new/name
+        if path.exists():path.rename(originals/name.replace('/','--'))
         write(path,(old/name).read_bytes(),0o640)
         os.chown(path,0,account.pw_gid)
         need(sha(path)==digest,'Private binding changed while staged')
