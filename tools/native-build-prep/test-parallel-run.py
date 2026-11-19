@@ -72,6 +72,30 @@ class TransportTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True), self.assertRaises(ValueError):
             P.qualification()
 
+    def test_sealed_inputs_must_match_current_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            entries = {}
+            for key, filename in P.CI.FILENAMES.items():
+                data = key.encode()
+                (root / filename).write_bytes(data)
+                entries[key] = {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+            with patch.object(P.CI, 'inputs', return_value={'inputs': entries}):
+                args = P.CI.SimpleNamespace(directory=root)
+                P.CI.verify_inputs(args)
+                extra = root / 'worker-receipt'
+                extra.touch()
+                with self.assertRaisesRegex(ValueError, 'inventory'):
+                    P.CI.verify_inputs(args)
+                extra.unlink()
+                target = root / P.CI.FILENAMES['delta']
+                target.write_bytes(b'wrong')
+                with self.assertRaisesRegex(ValueError, 'digest'):
+                    P.CI.verify_inputs(args)
+                target.unlink()
+                with self.assertRaisesRegex(ValueError, 'inventory'):
+                    P.CI.verify_inputs(args)
+
     def test_final_job_requires_all_workers_and_one_private_input_intake(self):
         workflow = (P.CI.REPO / '.github/workflows/native-laravel-parallel.yml').read_text()
         self.assertIn('needs: [intake, workers]', workflow)

@@ -47,6 +47,8 @@ and candidate readiness. This workflow does not deploy.
 
 ## Pin and dispatch
 
+If a previous first-attempt intake for the same inputs is retained in this private repository, dispatch with `sealed_input_run` set to that run ID instead of staging URL secrets. Only its five input files may be imported; this intake checks the exact names, sizes and SHA-256 digests against the current pinned manifest before sealing them under the new invocation. No test receipts or build artifacts are imported.
+
 Intake records its hosted image version and the digest of the unmodified dpkg status file. Each worker and the final builder can request up to six fresh hosted VMs to match both values before downloading inputs or provisioning. Only a baseline mismatch triggers another allocation; an exhausted allocation, invalid identity, provisioning error or failed qualification gate fails the run. No provisioned toolchain checks change. If the intake image has left the fleet, start a new invocation rather than mixing evidence across runs.
 
 1. Integrate the reviewed backend native-tool changes into the final clean

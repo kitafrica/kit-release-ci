@@ -78,6 +78,19 @@ def download(args):
     print('All five pinned private native inputs downloaded.', flush=True)
 
 
+def verify_inputs(args):
+    entries = inputs()['inputs']
+    require({item.name for item in args.directory.iterdir()} == set(FILENAMES.values()),
+            'Sealed input inventory differs')
+    for key, filename in FILENAMES.items():
+        path, entry = args.directory / filename, entries[key]
+        require(not path.is_symlink() and path.is_file() and path.stat().st_size == entry['bytes'],
+                'Invalid sealed input: ' + filename)
+        with path.open('rb') as source:
+            require(hashlib.file_digest(source, 'sha256').hexdigest() == entry['sha256'],
+                    'Sealed input digest differs: ' + filename)
+
+
 def prepare(args):
     value, intake = inputs(), module('linux-intake')
     intake.prepare(SimpleNamespace(work=WORK, source_bundle=args.directory / FILENAMES['base'],
@@ -166,7 +179,7 @@ def collect(args):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=('download', 'prepare', 'frontend', 'build', 'collect'))
+    parser.add_argument('command', choices=('download', 'verify_inputs', 'prepare', 'frontend', 'build', 'collect'))
     parser.add_argument('--directory', type=Path)
     parser.add_argument('--node', type=Path)
     parser.add_argument('--npm', type=Path)
