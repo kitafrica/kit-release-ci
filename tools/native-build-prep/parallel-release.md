@@ -87,3 +87,12 @@ runtime 91, routing 18, release 123, production builder 53, parallel aggregator
 12; 425 tests total. The tooling capsule manifest pins each committed blob.
 The six CI transport/workflow tests also pass locally. These checks validate
 the orchestration; the merged candidate still requires its full qualification.
+### Verify a direct package on the target
+
+`verify-direct.py` is a read-only check for an already unpacked private direct artifact.
+Use a fresh, root-owned checkout recovered from the original CI-pinned Git bundles;
+do not use code extracted from the package as the verifier's source. Supply the raw
+input manifest from the workflow's exact CI commit and its independently computed
+SHA-256, plus the receipt hash from the downloaded transfer record. Run with
+`python3 -I -S -B verify-direct.py --help` for arguments. Success verifies the
+pristine artifact, not suite qualification, migration readiness, or traffic promotion.
