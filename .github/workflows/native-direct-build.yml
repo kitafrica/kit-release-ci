@@ -63,6 +63,10 @@ jobs:
       - name: Export release package or diagnostics
         if: always()
         run: sudo python3 -I -S tools/native-build-prep/parallel-run.py collect --directory "$RUNNER_TEMP/direct-result"
+      - name: Record runner termination evidence
+        if: failure()
+        run: |
+          sudo journalctl -b --no-pager --grep='oom-kill|out of memory|Killed process|Failed with result|RuntimeMaxSec' -n 60 || true
       - name: Upload direct package and its receipt
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
