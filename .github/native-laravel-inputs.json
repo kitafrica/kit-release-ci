@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "98337583a46b8a7cf08118ad4b409ec2f58b49e3",
-  "final_tree": "1ff850ec3bde240fc41ed9cc0a85383cc1792445",
+  "final_sha": "53b954f19cdc46973b26f7ae085f346aa64cb78d",
+  "final_tree": "7193e11e94a1c6463e564653f7d61ef7b931a5bd",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,9 +13,9 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "name": "mobile-shared-till-98337583.bundle",
-      "bytes": 2217545,
-      "sha256": "376729457562378a11880e23e1c2c8c663403ff01e6665c417deac511ceb9a29"
+      "name": "apartment-signin-53b954f1.bundle",
+      "bytes": 2226513,
+      "sha256": "8c780adb1aa0a6c149d32d7bc6405e969f59caeaddf6f1ae72521671e60e8ddd"
     },
     "composer": {
       "asset_id": 750685915,
