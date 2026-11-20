@@ -39,8 +39,8 @@ jobs:
           run-id: ${{ inputs.sealed_input_run }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/native-inputs
-      - name: Install the pinned apartment provider source delta
-        run: install -m 0600 .github/native-inputs/provider-onboarding-39ce09e9.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
+      - name: Install the pinned rental commencement source delta
+        run: install -m 0600 .github/native-inputs/rental-commencement-b9019848.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
       - name: Verify all five input files
         run: python3 -I -S tools/native-build-prep/ci-run.py verify_inputs --directory "$RUNNER_TEMP/native-inputs"
       - uses: ./.github/actions/native-prepare
