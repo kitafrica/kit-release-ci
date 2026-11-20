@@ -39,20 +39,8 @@ jobs:
           run-id: ${{ inputs.sealed_input_run }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/native-inputs
-      - name: Refresh only the source delta if its pin changed
-        if: inputs.sealed_input_run != ''
-        env:
-          KIT_LARAVEL_NATIVE_DELTA_URL: ${{ secrets.KIT_LARAVEL_NATIVE_DELTA_URL }}
-        run: python3 -I -S tools/native-build-prep/ci-run.py refresh_delta --directory "$RUNNER_TEMP/native-inputs"
-      - name: Retrieve fresh private inputs
-        if: inputs.sealed_input_run == ''
-        env:
-          KIT_LARAVEL_NATIVE_BASE_URL: ${{ secrets.KIT_LARAVEL_NATIVE_BASE_URL }}
-          KIT_LARAVEL_NATIVE_DELTA_URL: ${{ secrets.KIT_LARAVEL_NATIVE_DELTA_URL }}
-          KIT_LARAVEL_NATIVE_RUNTIME_URL: ${{ secrets.KIT_LARAVEL_NATIVE_RUNTIME_URL }}
-          KIT_LARAVEL_NATIVE_RETAINED_URL: ${{ secrets.KIT_LARAVEL_NATIVE_RETAINED_URL }}
-          KIT_LARAVEL_NATIVE_COMPOSER_URL: ${{ secrets.KIT_LARAVEL_NATIVE_COMPOSER_URL }}
-        run: python3 -I -S tools/native-build-prep/ci-run.py download --directory "$RUNNER_TEMP/native-inputs"
+      - name: Install the pinned landlord automation source delta
+        run: install -m 0600 .github/native-inputs/landlord-automation-3d10b872.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
       - name: Verify all five input files
         run: python3 -I -S tools/native-build-prep/ci-run.py verify_inputs --directory "$RUNNER_TEMP/native-inputs"
       - uses: ./.github/actions/native-prepare
