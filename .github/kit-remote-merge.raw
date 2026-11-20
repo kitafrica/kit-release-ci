@@ -1,0 +1,26 @@
+tree df56794eff65e144eb2fa8def77b377196661530
+parent ef898d48fe86cea9c42ece02cbe59f3cae18fe48
+parent bd7ff0c3f6663e4f824d932922e2e6cb72b62e43
+author Namisi Arnold Paul <92710271+aelsoftware@users.noreply.github.com> 1795170496 +0300
+committer GitHub <noreply@github.com> 1795170496 +0300
+gpgsig -----BEGIN PGP SIGNATURE-----
+ 
+ wsFcBAABCAAQBQJrACDACRC1aQ7uu5UhlAAADikQAHaev/o9HtM0Fkf0djFWDGbj
+ osfiqjntnr5eZuZ9BAHH//rfRdJFemxkkFaTbn+B8Ib8VUJC/RmX1vFud77JX/Oz
+ Cis27xV9/Ne7mRj1h2qSGyjMPBdWXTWKPH0x8bSAeRdahgY7tIxd6mSrMpz1/Zfr
+ 4ryf55eA3HmBV8KI8QlreUfUNDUElPlAEU81vEZWlKP6kSKj1OwPpITVkgfy7dul
+ w3vZ0t0u2rjtuWQaNKJI7HT0yM6fYmwAL3tCKi6poH1MUJOfvQt6gb8RycYUCsN5
+ 1F+UV9pNVF3McBZKaP1XO+4IjfgjzhAlVPXgDnt8Qoeh/y71GJxOLVkKwMDmUdnT
+ w7KVijLo2G8Bqy3lKUKWccZVmHmNoSfZegKkfE76la6SpPGwo2pyVtc70+aksCek
+ UIfSA4p/Oeala9NkFZGc/5izxDudYqPTyX1B7AU97xiFRLKxkJP5tLeZcP/qJ5Ee
+ Ivf2hmD/amTkc8JCaN9vRrvjRLiQwRQszi6FQyP2r+Vjc7jgAD5BLdV1NaB2H8R3
+ V3idyhWKdxn9bHEEgVV25NMQf95k56mPz15nqWKfv/fkJGHnsOf97OUUbQMFzdyI
+ d+L3mbsxnCSttkPG7cK/AOWGkoAYWLsW0KuYmIMt9cIxe7i2osZ4D8bSYEIJDvSt
+ 6uXY6Er6j25ONnRgB8y0
+ =KS/2
+ -----END PGP SIGNATURE-----
+ 
+
+Merge pull request #71 from kitafrica33/fix/remote-connection-feedback-20261120
+
+Show the requester cooldown and its retry time before host consent
