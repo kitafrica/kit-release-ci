@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "bd67ca2a35c41fb68518ce1a2320bc7085a1f6e0",
-  "final_tree": "03cd83415bbb047c9fa61ccfb05646759fb07e32",
+  "final_sha": "fb50878de36316a1e19d63add9b370581a0e8e0b",
+  "final_tree": "65fff1192104ff4c6c91c01a37d7fbed8d52a029",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,9 +13,9 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "name": "cashier-checkout-bd67ca2a.bundle",
-      "bytes": 2393548,
-      "sha256": "dbc393d314fdfdc0b2cdd8fda36842f40a6682b8dcac414f66c833fbcfdd5b34"
+      "name": "funded-listings-fb50878d.bundle",
+      "bytes": 2612879,
+      "sha256": "0574f7d323c032a6276320dc51df4aa67acd8632b1e9362c2f7547ed6c40e62f"
     },
     "composer": {
       "asset_id": 750685915,
