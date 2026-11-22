@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "1bd3ad288e732dfd5397208cb96dc812423f26ba",
-  "final_tree": "8a59fda65769f4a57c023554319ebaf2c691ef09",
+  "final_sha": "b3a53a2c4197cc1ccd92e394c227105f35306b12",
+  "final_tree": "3c4d3a8b43e534120e9f1fe3c466c0bfad521929",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,9 +13,9 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "name": "cashout-package-1bd3ad28.bundle",
-      "bytes": 2637921,
-      "sha256": "a02b1e8c5df26225244644fbde0a53e637cb722fb99def014019d45509a555b6"
+      "name": "service-quote-selection-b3a53a2c.bundle",
+      "bytes": 2657775,
+      "sha256": "6473def4bb7a8b80d2b461d92b88333ffe5a37c9452efecdff4028e925890755"
     },
     "composer": {
       "asset_id": 750685915,
