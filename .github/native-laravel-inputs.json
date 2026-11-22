@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "c739aeb518c871af08c1724a9ec1e02fdc6f9861",
-  "final_tree": "306749441d074b07dc0eadaf7c22123b239b63a2",
+  "final_sha": "f485907477b91528760bfb9d96061ff780b33f42",
+  "final_tree": "20b7da091123b586416aa728814a78d7c397cbb0",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,9 +13,9 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "name": "service-job-photos-c739aeb5.bundle",
-      "bytes": 2747252,
-      "sha256": "32bd42f382a77ceddd33de3b4de9e0e98c694ff7986320bbcdcf98426b9ef994"
+      "name": "wallet-statements-f4859074.bundle",
+      "bytes": 2753826,
+      "sha256": "176c8d8057311b425cc3e408d8a38f39f381b1e8f82c9e05f326a2595fad1fc1"
     },
     "composer": {
       "asset_id": 750685915,
