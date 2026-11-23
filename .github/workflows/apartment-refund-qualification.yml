@@ -1,0 +1,117 @@
+name: Qualify apartment refunds on the private runner
+on:
+  push:
+    branches: [ci/apartment-backend-08466c73e]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      mariadb:
+        image: mariadb:10.11@sha256:de61fed4a40d3842f3ee09944ba52792156cfd9adf489b2cc670fc6ded28df8d
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: kit_passkey_fixture_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: kit_passkey_fixture_test
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+      KIT_ALLOW_AUTOMATED_TEST_DATABASE: '1'
+      CACHE_DRIVER: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Restore the pinned private application source
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-inputs-44463847570-1
+          run-id: 44463847570
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/apartment-inputs
+      - name: Check source identity before qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          src="$RUNNER_TEMP/apartment-inputs/source.bundle"
+          delta="$GITHUB_WORKSPACE/.github/native-inputs/apartment-pr.bundle"
+          echo "a62c258eca717a73e3b40731eeda894dc8c398eb96669c1bc3840a65c5f2bf08  $src" | sha256sum --check --status
+          echo "1e164d726d596d202c063dab04100cdcaecbfa2a9415cc86d82f2bb5611b1ce9  $delta" | sha256sum --check --status
+          git init -q kit
+          git -C kit bundle unbundle "$src" >/dev/null
+          git -C kit update-ref refs/heads/fixture-base 1dc59bd1d2c4574a54df9409414a36f75317f646
+          git -C kit bundle verify "$delta"
+          git -C kit fetch --quiet "$delta" HEAD
+          test "$(git -C kit rev-parse FETCH_HEAD)" = 08466c73e9b5b218d8c723359249f7d6a1607a06
+          git -C kit checkout --quiet --detach FETCH_HEAD
+          test "$(git -C kit rev-parse 'HEAD^{tree}')" = 8e73d912cf7c56468b0035376c318675bc9f9b0a
+      - uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea
+        with:
+          php-version: '8.4'
+          extensions: bcmath, calendar, exif, gd, gettext, intl, mysqli, pdo_mysql, pcntl, posix, soap, sockets, sodium, zip, xsl
+          coverage: none
+      - name: Install locked dependencies
+        working-directory: kit
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+      - name: Migrate the fixture and exercise enrollment, assertions and existing sign-in
+        working-directory: kit
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export APP_KEY="base64:$(openssl rand -base64 32)"
+          # Historical migrations require independent FDN and store key material.
+          export MOBILE_EFRIS_FDN_CLAIM_KEY="$(openssl rand -hex 32)"
+          export KIT_MOBILE_STORE_EXTERNAL_KEYRING_PATH="$RUNNER_TEMP/fixture-store-keyring.json"
+          printf '{"active":"fixture","keys":{"fixture":"%s"}}\n' "$(openssl rand -base64 32)" > "$KIT_MOBILE_STORE_EXTERNAL_KEYRING_PATH"
+          export KIT_TEST_TMPDIR="$RUNNER_TEMP/apartment-passkey-fixtures"
+          mkdir -p "$KIT_TEST_TMPDIR"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/fixture-private.pem"
+          openssl pkey -in "$RUNNER_TEMP/fixture-private.pem" -pubout -out "$RUNNER_TEMP/fixture-public.pem"
+          export PASSPORT_PRIVATE_KEY="file://$RUNNER_TEMP/fixture-private.pem"
+          export PASSPORT_PUBLIC_KEY="file://$RUNNER_TEMP/fixture-public.pem"
+          php artisan migrate --force --no-interaction
+          php artisan tinker --execute='foreach (["currencies" => Database\Seeders\CurrenciesTableSeeder::class, "barcodes" => Database\Seeders\BarcodesTableSeeder::class] as $table => $seeder) { if (!DB::table($table)->exists()) { app($seeder)->run(); } }'
+          php artisan db:seed --force --no-interaction --class='Database\Seeders\PermissionsTableSeeder'
+          vendor/bin/phpunit --do-not-cache-result \
+            tests/Feature/MobileApp/PosMobile/TillTokenTest.php \
+            tests/Feature/MobileApp/Apartment/ApartmentPasskeyTest.php \
+            tests/Unit/Rentals/ApartmentPasskeyVerifierTest.php \
+            tests/Feature/MobileSecuritySchemaIntegrityTest.php \
+            tests/Feature/MobileApp/Apartment/ApartmentConfirmDeclarationTest.php \
+            tests/Feature/MobileApp/Apartment/ApartmentPauseDeclarationTest.php \
+            tests/Feature/MobileApp/Apartment/ApartmentOpenApiContractTest.php \
+            tests/Feature/MobileApp/Apartment/ApartmentContractRoutesTest.php \
+            tests/Feature/MobileApp/Apartment/ApartmentRateLimitTest.php \
+            tests/Feature/MobileApp/Apartment/SocialSignInTest.php \
+            tests/Unit/MobileApp/MobileNotificationContractTest.php \
+            tests/Feature/MobileApp/Apartment/ApartmentFamilyGateTest.php \
+            tests/Feature/MobileApp/Apartment/PersonTrustedSignInRoadsTest.php \
+            tests/Feature/MobileApp/Apartment/NoPinCutOverTest.php
+          vendor/bin/phpunit --do-not-cache-result tests/Feature/MobileApp/Apartment/ServiceRequestsTest.php
+          vendor/bin/phpunit --do-not-cache-result tests/Feature/Rentals/Money/RentCreditEligibilityTest.php
+          vendor/bin/phpunit --do-not-cache-result tests/Feature/MobileApp/Apartment/PersonDataExportTest.php tests/Unit/Rentals/MyApartmentLegalPagesTest.php
+          vendor/bin/phpunit --do-not-cache-result --filter test_linked_host_ tests/Feature/Rentals/Apartment/BookingsTest.php
+          vendor/bin/phpunit --do-not-cache-result tests/Feature/Rentals/Apartment/Living/ApartmentPushTest.php
+          vendor/bin/phpunit --do-not-cache-result tests/Feature/Rentals/Apartment/Home/MyHomeTest.php tests/Feature/Rentals/Apartment/Living/ApartmentReminderChannelTest.php tests/Feature/MobileApp/Apartment/PersonDataExportTest.php
+          vendor/bin/phpunit --do-not-cache-result tests/Feature/Rentals/Apartment/Living/LeavingTest.php tests/Feature/Rentals/Money/ProRataRefundTest.php
+          vendor/bin/phpunit --do-not-cache-result --filter ReviewDemo tests/Feature/MobileApp/Apartment
+          vendor/bin/phpunit --do-not-cache-result tests/Feature/Rentals/RentalsScheduleTest.php tests/Feature/Superadmin/Rentals/RentalsSettingsTabTest.php
