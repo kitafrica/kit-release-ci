@@ -40,7 +40,7 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/native-inputs
       - name: Install the pinned My Apartment release source delta
-        run: install -m 0600 .github/native-inputs/refund-case-history-b28b0d7b.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
+        run: install -m 0600 .github/native-inputs/listing-block-7f47a225.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
       - name: Verify all five input files
         run: python3 -I -S tools/native-build-prep/ci-run.py verify_inputs --directory "$RUNNER_TEMP/native-inputs"
       - uses: ./.github/actions/native-prepare
