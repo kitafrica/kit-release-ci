@@ -49,7 +49,7 @@ jobs:
         run: python3 -I -S tools/native-build-prep/ci-run.py download --committed-delta --directory "$RUNNER_TEMP/native-inputs"
       - name: Install the pinned My Apartment release source delta
         if: inputs.sealed_input_run != ''
-        run: install -m 0600 .github/native-inputs/pos-registered-operator-build10-9593509f.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
+        run: install -m 0600 .github/native-inputs/pos-registered-branch-bootstrap-f58f6e15.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
       - name: Verify all five input files
         run: python3 -I -S tools/native-build-prep/ci-run.py verify_inputs --directory "$RUNNER_TEMP/native-inputs"
       - name: Preserve verified inputs for subsequent releases
