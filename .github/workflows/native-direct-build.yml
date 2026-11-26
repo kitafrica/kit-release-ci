@@ -39,10 +39,28 @@ jobs:
           run-id: ${{ inputs.sealed_input_run }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/native-inputs
+      - name: Reassemble the pinned inputs from their original private release
+        if: inputs.sealed_input_run == ''
+        env:
+          KIT_LARAVEL_NATIVE_BASE_URL: ${{ fromJSON(secrets.RENTFLEX_PACKAGE_INPUTS_079D765D).base }}
+          KIT_LARAVEL_NATIVE_RUNTIME_URL: ${{ fromJSON(secrets.RENTFLEX_PACKAGE_INPUTS_079D765D).runtime }}
+          KIT_LARAVEL_NATIVE_COMPOSER_URL: ${{ fromJSON(secrets.RENTFLEX_PACKAGE_INPUTS_079D765D).composer }}
+          KIT_LARAVEL_NATIVE_RETAINED_URL: ${{ fromJSON(secrets.RENTFLEX_PACKAGE_INPUTS_079D765D).retained }}
+        run: python3 -I -S tools/native-build-prep/ci-run.py download --committed-delta --directory "$RUNNER_TEMP/native-inputs"
       - name: Install the pinned My Apartment release source delta
+        if: inputs.sealed_input_run != ''
         run: install -m 0600 .github/native-inputs/rentflex-company-account-079d765d.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
       - name: Verify all five input files
         run: python3 -I -S tools/native-build-prep/ci-run.py verify_inputs --directory "$RUNNER_TEMP/native-inputs"
+      - name: Preserve verified inputs for subsequent releases
+        if: inputs.sealed_input_run == ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: native-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-inputs
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
       - uses: ./.github/actions/native-prepare
       - name: Check builder receipt contracts
         run: sudo python3 -I -S -B /srv/kit-native-preparation/source/tests/Release/kit-v8-native-build-test.py

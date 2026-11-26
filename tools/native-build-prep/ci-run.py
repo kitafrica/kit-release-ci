@@ -47,7 +47,13 @@ def download(args):
     args.directory.mkdir(mode=0o700)
     for key, secret in NAMES.items():
         entry = value['inputs'][key]
-        if key == 'base' and 'parts' in entry:
+        if key == 'delta' and getattr(args, 'committed_delta', False):
+            source = REPO / '.github' / 'native-inputs' / entry['name']
+            require(source.parent == REPO / '.github' / 'native-inputs' and source.is_file()
+                    and not source.is_symlink(), 'Invalid committed source delta')
+            intake.pin(source, entry['sha256'])
+            shutil.copyfile(source, args.directory / FILENAMES[key])
+        elif key == 'base' and 'parts' in entry:
             parts = entry['parts']
             urls = json.loads(os.environ.get(secret, '[]'))
             require(isinstance(parts, list) and 1 <= len(parts) <= 64
@@ -193,6 +199,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('command', choices=('download', 'verify_inputs', 'refresh_delta', 'prepare', 'frontend', 'build', 'collect'))
     parser.add_argument('--directory', type=Path)
+    parser.add_argument('--committed-delta', action='store_true')
     parser.add_argument('--node', type=Path)
     parser.add_argument('--npm', type=Path)
     args = parser.parse_args()
