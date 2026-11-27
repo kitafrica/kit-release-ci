@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "d3c51d4bee0b70f4baef4882fcc01aef25a6811d",
-  "final_tree": "85a3a7aeab5237045088a68c92fd273e2488c8af",
+  "final_sha": "8cf06ae76514d55b925a6f20fd285618d342d0f6",
+  "final_tree": "8ae303e11d75a750c2d8dda71b037dad77a18cd5",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,9 +13,9 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "name": "pos-mobile-bootstrap-d3c51d4b.bundle",
-      "bytes": 4317386,
-      "sha256": "178d3688973a44fdc21c5623799bd1f93f2724a004e3a9c01671813bb5870305"
+      "name": "pos-staff-bootstrap-8cf06ae7.bundle",
+      "bytes": 4319152,
+      "sha256": "14ae91ecd9dde297aa7058a39ad6afb73ff06593d129fd75be6306ea010915ab"
     },
     "composer": {
       "asset_id": 750685915,
