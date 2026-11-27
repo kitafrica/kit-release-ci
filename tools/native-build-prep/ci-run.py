@@ -38,7 +38,7 @@ def inputs():
     value = json.loads((REPO / '.github/native-laravel-inputs.json').read_text())
     require(value['format'] == 'kit-native-ci-inputs-v1' and set(value['inputs']) == set(NAMES),
             'All five independently pinned native inputs are required')
-    require(value['final_sha'] == '8cf06ae76514d55b925a6f20fd285618d342d0f6', 'Wrong combined candidate')
+    require(value['final_sha'] == 'ba36911054349d6495470de71f65b2a269f26129', 'Wrong combined candidate')
     return value
 
 
