@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "e91f5fc26df42b6d5e5df9e103d24ad1953fe593",
-  "final_tree": "a06541d9f33a5216afd4c5ed14b8795eabd2215d",
+  "final_sha": "888e65b3b1817024c059364b661887de78fd4a67",
+  "final_tree": "d594a216603ca3aa35825a61da673eeb4c604ce5",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,9 +13,9 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "name": "rentflex-listing-availability-e91f5fc2.bundle",
-      "bytes": 4447823,
-      "sha256": "1d921e831b90d1631a8f7ef909f0ae1a08874905634f4f22698db3f2936828aa"
+      "name": "rentflex-property-parking-888e65b3.bundle",
+      "bytes": 4448800,
+      "sha256": "3ce17a22d63f141ca49046b358a29a54d92eea3f75297e5c4f19cb9ffd596b65"
     },
     "composer": {
       "asset_id": 750685915,
