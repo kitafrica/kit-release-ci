@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "02ce7a0f135dfd791c07494804cbcfed1350138d",
-  "final_tree": "277dedf922a89bdcfc32219bfb109cb2e5b74d3a",
+  "final_sha": "34cec16815d04c299f296df9b669ca246f6349cf",
+  "final_tree": "75b8ac954536b68c45479c579f63a8c709ad1534",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,9 +13,9 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "name": "rentflex-landlord-02ce7a0f.bundle",
-      "bytes": 4816034,
-      "sha256": "0d50aeda40eec9b7eab82eccb02539e58b28d107cfa6ae37eeef352d864afd00"
+      "name": "kit-efris-34cec168.bundle",
+      "bytes": 4821956,
+      "sha256": "60f554ac2312cff794007b927e1870e9619757b23825caa3f8607b3cd357e901"
     },
     "composer": {
       "asset_id": 750685915,
