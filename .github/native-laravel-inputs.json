@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "01fdae18a91d0d50f4a48699f1cd7e9f955abd4c",
-  "final_tree": "7e0aa7313896d9d4c7c4a0434ec232f8178f45d2",
+  "final_sha": "c1ed0df1799ea7b54547abbcef2fdb39966b7f04",
+  "final_tree": "ca30235fd45761f0c16a493afac04fb79f045a6c",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,9 +13,9 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "name": "pos-mobile-deposit-01fdae18.bundle",
-      "bytes": 4513762,
-      "sha256": "55f7429aefbcf4cd0865badb9073a3ef27ed09ab8728850a702ca53cd893865e"
+      "name": "pos-receipt-copies-c1ed0df1.bundle",
+      "bytes": 4544621,
+      "sha256": "7636804b8dbb6e95de7f2a5d62eb84de331ddbd36a585582815340e550a1484a"
     },
     "composer": {
       "asset_id": 750685915,
