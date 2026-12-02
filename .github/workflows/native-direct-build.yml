@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   package:
-    if: github.repository == 'kitafrica/kit-release-ci' && github.event.repository.private && github.ref == 'refs/heads/build/pos-mobile-deposit-01fdae18a91d'
+    if: github.repository == 'kitafrica/kit-release-ci' && github.event.repository.private && github.ref == 'refs/heads/build/pos-cashier-ed5bd691d118'
     permissions:
       actions: read
       contents: write
@@ -49,7 +49,7 @@ jobs:
           path: ${{ runner.temp }}/native-inputs
       - name: Install the pinned My Apartment release source delta
         if: inputs.sealed_input_run != ''
-        run: install -m 0600 .github/native-inputs/pos-mobile-deposit-01fdae18.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
+        run: install -m 0600 .github/native-inputs/pos-cashier-ed5bd691.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
       - name: Verify all five input files
         run: python3 -I -S tools/native-build-prep/ci-run.py verify_inputs --directory "$RUNNER_TEMP/native-inputs"
       - uses: ./.github/actions/native-prepare
@@ -83,17 +83,17 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
-          tag="pos-mobile-deposit-${SOURCE_SHA:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          tag="pos-cashier-${SOURCE_SHA:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           file="$RUNNER_TEMP/native-direct-$SOURCE_SHA.zip"
           digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
           gh release create "$tag" "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-            --title "POS Mobile deposits ${SOURCE_SHA:0:12}" --notes "Qualified source $SOURCE_SHA. Build run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT."
+            --title "Standard POS cashier ${SOURCE_SHA:0:12}" --notes "Qualified source $SOURCE_SHA. Build run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT."
           id=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)
           gh api "repos/$GITHUB_REPOSITORY/releases/$id" | jq -e --arg tag "$tag" --arg control "$GITHUB_SHA" \
             --arg name "${file##*/}" --arg digest "$digest" --argjson size "$(stat -c %s "$file")" \
             '.draft and .tag_name==$tag and .target_commitish==$control and (.assets|length)==1 and
              (.assets[0] | .name==$name and .state=="uploaded" and .size==$size and .digest==$digest)' >/dev/null
-          printf 'POS deposits private package release=%s sha256=%s\n' "$id" "${digest#sha256:}"
+          printf 'Standard cashier private package release=%s sha256=%s\n' "$id" "${digest#sha256:}"
       - name: Preserve failure diagnostics
         if: failure()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
