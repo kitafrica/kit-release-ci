@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Scoped CI orchestration; production authority remains in committed native tools."""
 import argparse
+import base64
 import hashlib
 import importlib.util
 import json
@@ -10,6 +11,7 @@ import shutil
 import subprocess
 import tarfile
 from types import SimpleNamespace
+from urllib.request import urlopen
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -53,6 +55,17 @@ def download(args):
                     and not source.is_symlink(), 'Invalid committed source delta')
             intake.pin(source, entry['sha256'])
             shutil.copyfile(source, args.directory / FILENAMES[key])
+        elif key in ('retained', 'composer') and getattr(args, 'committed_delta', False):
+            target = args.directory / FILENAMES[key]
+            if key == 'retained':
+                data = base64.b64decode(os.environ['KIT_RETAINED_INPUT_BASE64'], validate=True)
+            else:
+                with urlopen('https://getcomposer.org/download/2.11.2/composer.phar', timeout=60) as response:
+                    data = response.read(entry['bytes'] + 1)
+            require(len(data) == entry['bytes'] and hashlib.sha256(data).hexdigest() == entry['sha256'],
+                    'Pinned native input differs: ' + key)
+            with target.open('xb') as out:
+                out.write(data)
         elif key == 'base' and 'parts' in entry:
             parts = entry['parts']
             urls = json.loads(os.environ.get(secret, '[]'))
