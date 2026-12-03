@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$SOURCE_SHA" = "$(jq -er .final_sha .github/native-laravel-inputs.json)"
-          test "$SEALED_RUN" = 45765415519
+          [[ -z "$SEALED_RUN" || "$SEALED_RUN" == '45765415519' ]]
       - name: Retrieve sealed private files
         if: inputs.sealed_input_run != ''
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -47,6 +47,14 @@ jobs:
           run-id: ${{ inputs.sealed_input_run }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/native-inputs
+      - name: Reassemble the pinned inputs from their original private release
+        if: inputs.sealed_input_run == ''
+        env:
+          KIT_LARAVEL_NATIVE_BASE_URL: ${{ fromJSON(secrets.RENTFLEX_PACKAGE_INPUTS_079D765D).base }}
+          KIT_LARAVEL_NATIVE_RUNTIME_URL: ${{ fromJSON(secrets.RENTFLEX_PACKAGE_INPUTS_079D765D).runtime }}
+          KIT_LARAVEL_NATIVE_COMPOSER_URL: ${{ fromJSON(secrets.RENTFLEX_PACKAGE_INPUTS_079D765D).composer }}
+          KIT_LARAVEL_NATIVE_RETAINED_URL: ${{ fromJSON(secrets.RENTFLEX_PACKAGE_INPUTS_079D765D).retained }}
+        run: python3 -I -S tools/native-build-prep/ci-run.py download --committed-delta --directory "$RUNNER_TEMP/native-inputs"
       - name: Install the pinned My Apartment release source delta
         if: inputs.sealed_input_run != ''
         run: install -m 0600 .github/native-inputs/rentflex-review-100f9594.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
