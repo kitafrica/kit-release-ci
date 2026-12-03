@@ -2,6 +2,7 @@
 """Verify/install build inputs on a disposable Linux Actions VM only."""
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import posixpath
@@ -10,6 +11,9 @@ import re
 import shutil
 import subprocess
 import tarfile
+import tempfile
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -120,12 +124,28 @@ def download(args):
         'release-assets.githubusercontent.com', 'objects.githubusercontent.com'),
         'Supply an expiring private GitHub release asset URL')
     require(not args.output.exists(), 'Download destination already exists')
-    try:
-        with urllib.request.urlopen(url, timeout=60) as source, args.output.open('xb') as target:
-            shutil.copyfileobj(source, target, 1024 * 1024)
-    except Exception:
-        raise ValueError('Private build-input download failed; URL intentionally omitted') from None
-    pin(args.output, args.sha256)
+    with tempfile.TemporaryDirectory(dir=args.output.parent) as scratch:
+        partial = Path(scratch) / 'download'
+        for attempt in range(4):
+            try:
+                with urllib.request.urlopen(url, timeout=60) as source, partial.open('wb') as target:
+                    shutil.copyfileobj(source, target, 1024 * 1024)
+                    size = source.headers.get('Content-Length')
+                    if size is not None and target.tell() != int(size):
+                        raise http.client.IncompleteRead(b'')
+                break
+            except urllib.error.HTTPError as error:
+                reason = f'HTTP {error.code}'
+                error.close()
+                if error.code not in (408, 429, 500, 502, 503, 504):
+                    raise ValueError(f'{args.output.name} download failed ({reason})') from None
+            except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
+                reason = type(error).__name__
+            if attempt == 3:
+                raise ValueError(f'{args.output.name} download failed after four attempts ({reason})') from None
+            time.sleep(2 ** attempt)
+        pin(partial, args.sha256)
+        os.link(partial, args.output)
     print(json.dumps({'downloaded': args.output.name, 'sha256': args.sha256}))
 
 
