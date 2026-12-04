@@ -1,7 +1,7 @@
 {
   "format": "kit-native-ci-inputs-v1",
-  "final_sha": "725029a0de3ca2c7846f529064aeee20e987b0a1",
-  "final_tree": "141311e63d1cda0459da74d1c342beea3604a2e8",
+  "final_sha": "bb9459f07f03887b9cf26470447921e11fd39410",
+  "final_tree": "e6c59a55cf6c88e0cfa38bd563f719873a12addf",
   "current_sha": "cb6053893f24d695c00c31cc22231601e708f0df",
   "v8_sha": "1dc59bd1d2c4574a54df9409414a36f75317f646",
   "runtime_sha256": "0405831b8f6c4656842557bbc817137a7f8903cb9dd96f5eef091e08200fe810",
@@ -13,9 +13,9 @@
       "name": "runtime-bbd1eccf86289ecd-runtime.tar.gz"
     },
     "delta": {
-      "name": "rentflex-contacts-725029a0.bundle",
-      "bytes": 5033458,
-      "sha256": "f007bd14bd84dfb86ca89b2ca45ee365410e4f2607fe7a88ced88ab256087f74"
+      "name": "rentflex-hosting-bb9459f0.bundle",
+      "bytes": 5028998,
+      "sha256": "81e13a777ee00255190176a39b8f31785b96a2f56d35a53aa3c598c22ce28644"
     },
     "composer": {
       "asset_id": 750685915,
