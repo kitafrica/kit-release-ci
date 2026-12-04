@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   package:
-    if: github.repository == 'kitafrica/kit-release-ci' && github.event.repository.private && github.ref == 'refs/heads/build/pos-quantity-5d4e2b58a8dd'
+    if: github.repository == 'kitafrica/kit-release-ci' && github.event.repository.private && github.ref == 'refs/heads/build/rentflex-property-597679fe5281'
     permissions:
       actions: read
       contents: write
@@ -50,13 +50,13 @@ jobs:
       - name: Reassemble the pinned inputs from their original private release
         if: inputs.sealed_input_run == ''
         env:
-          KIT_LARAVEL_NATIVE_BASE_URL: ${{ fromJSON(secrets.KIT_POS_QUANTITY_20261203_INPUTS).base }}
-          KIT_LARAVEL_NATIVE_RUNTIME_URL: ${{ fromJSON(secrets.KIT_POS_QUANTITY_20261203_INPUTS).runtime }}
-          KIT_RETAINED_INPUT_BASE64: ${{ secrets.KIT_POS_QUANTITY_20261203_RETAINED }}
+          KIT_LARAVEL_NATIVE_BASE_URL: ${{ fromJSON(secrets.RENTFLEX_PROPERTY_20261204_INPUTS).base }}
+          KIT_LARAVEL_NATIVE_RUNTIME_URL: ${{ fromJSON(secrets.RENTFLEX_PROPERTY_20261204_INPUTS).runtime }}
+          KIT_RETAINED_INPUT_BASE64: ${{ secrets.RENTFLEX_PROPERTY_20261204_RETAINED }}
         run: python3 -I -S tools/native-build-prep/ci-run.py download --committed-delta --directory "$RUNNER_TEMP/native-inputs"
       - name: Install the pinned My Apartment release source delta
         if: inputs.sealed_input_run != ''
-        run: install -m 0600 .github/native-inputs/pos-quantity-5d4e2b58.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
+        run: install -m 0600 .github/native-inputs/rentflex-property-597679fe.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
       - name: Verify all five input files
         run: python3 -I -S tools/native-build-prep/ci-run.py verify_inputs --directory "$RUNNER_TEMP/native-inputs"
       - uses: ./.github/actions/native-prepare
@@ -90,17 +90,17 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
-          tag="pos-quantity-${SOURCE_SHA:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          tag="rentflex-property-${SOURCE_SHA:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           file="$RUNNER_TEMP/native-direct-$SOURCE_SHA.zip"
           digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
           gh release create "$tag" "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-            --title "KIT POS cashier qualification ${SOURCE_SHA:0:12}" --notes "Qualified source $SOURCE_SHA. Build run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT."
+            --title "RentFlex property qualification ${SOURCE_SHA:0:12}" --notes "Qualified source $SOURCE_SHA. Build run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT."
           id=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)
           gh api "repos/$GITHUB_REPOSITORY/releases/$id" | jq -e --arg tag "$tag" --arg control "$GITHUB_SHA" \
             --arg name "${file##*/}" --arg digest "$digest" --argjson size "$(stat -c %s "$file")" \
             '.draft and .tag_name==$tag and .target_commitish==$control and (.assets|length)==1 and
              (.assets[0] | .name==$name and .state=="uploaded" and .size==$size and .digest==$digest)' >/dev/null
-          printf 'KIT POS cashier private package release=%s sha256=%s\n' "$id" "${digest#sha256:}"
+          printf 'RentFlex property private package release=%s sha256=%s\n' "$id" "${digest#sha256:}"
       - name: Preserve failure diagnostics
         if: failure()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
