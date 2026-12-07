@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   package:
-    if: github.repository == 'kitafrica/kit-release-ci' && github.event.repository.private && github.ref == 'refs/heads/build/rentflex-registered-129d70a6176d'
+    if: github.repository == 'kitafrica/kit-release-ci' && github.event.repository.private && github.ref == 'refs/heads/build/rentflex-registered-cfb82351bd21'
     permissions:
       actions: read
       contents: write
@@ -50,13 +50,13 @@ jobs:
       - name: Reassemble the pinned inputs from their original private release
         if: inputs.sealed_input_run == ''
         env:
-          KIT_LARAVEL_NATIVE_BASE_URL: ${{ fromJSON(secrets.RENTFLEX_REGISTERED_20261205_INPUTS).base }}
-          KIT_LARAVEL_NATIVE_RUNTIME_URL: ${{ fromJSON(secrets.RENTFLEX_REGISTERED_20261205_INPUTS).runtime }}
-          KIT_RETAINED_INPUT_BASE64: ${{ secrets.RENTFLEX_REGISTERED_20261205_RETAINED }}
+          KIT_LARAVEL_NATIVE_BASE_URL: ${{ fromJSON(secrets.RENTFLEX_REGISTERED_CFB82351BD21_INPUTS).base }}
+          KIT_LARAVEL_NATIVE_RUNTIME_URL: ${{ fromJSON(secrets.RENTFLEX_REGISTERED_CFB82351BD21_INPUTS).runtime }}
+          KIT_RETAINED_INPUT_BASE64: ${{ secrets.RENTFLEX_REGISTERED_CFB82351BD21_RETAINED }}
         run: python3 -I -S tools/native-build-prep/ci-run.py download --committed-delta --directory "$RUNNER_TEMP/native-inputs"
       - name: Install the pinned My Apartment release source delta
         if: inputs.sealed_input_run != ''
-        run: install -m 0600 .github/native-inputs/rentflex-registered-129d70a6.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
+        run: install -m 0600 .github/native-inputs/rentflex-registered-cfb82351bd21.bundle "$RUNNER_TEMP/native-inputs/delta.bundle"
       - name: Verify all five input files
         run: python3 -I -S tools/native-build-prep/ci-run.py verify_inputs --directory "$RUNNER_TEMP/native-inputs"
       - uses: ./.github/actions/native-prepare
