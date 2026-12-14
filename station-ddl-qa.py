@@ -25,6 +25,10 @@ with tempfile.TemporaryDirectory(prefix='station-ledger-qa-') as tmp:
         return subprocess.check_output(['mariadb','--defaults-file='+str(settings),'--skip-ssl','-BN',*names,'-e',statement],text=True).strip()
     assert sql('SELECT @@hostname') and sql('SELECT VERSION()').startswith('10.11.')
     sql('CREATE DATABASE '+db)
+    sql("CREATE USER 'station_fixture'@'%' IDENTIFIED BY 'ephemeral-online-migration'")
+    sql("GRANT ALL PRIVILEGES ON station_qa.* TO 'station_fixture'@'%'")
+    # This is the same database-scoped grant as the Standard service account.
+    settings.write_text('[client]\nhost=database\nuser=station_fixture\npassword=ephemeral-online-migration\nport=3306\n')
     sql('CREATE TABLE transactions(id INT UNSIGNED PRIMARY KEY) ENGINE=InnoDB',db)
     sql('INSERT INTO transactions SELECT seq FROM seq_1_to_100001',db)
     sql('CREATE TABLE pos_kot_line_progress(transaction_id INT UNSIGNED NOT NULL, line_key VARCHAR(191) NOT NULL, printed_qty DECIMAL(22,6) NULL, PRIMARY KEY(transaction_id,line_key), CONSTRAINT progress_tx FOREIGN KEY(transaction_id) REFERENCES transactions(id) ON DELETE CASCADE) ENGINE=InnoDB',db)
