@@ -1,0 +1,29 @@
+name: Verify live station ledger column migration under checkout traffic
+on:
+  push:
+    branches: [ci/station-online-ddl-20261214]
+permissions:
+  contents: read
+jobs:
+  online-column:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    container: ubuntu:26.04
+    services:
+      database:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: disposable-station-schema-fixture
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=3s --health-retries=12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install the distribution's DB client for the disposable job
+        run: |
+          apt-get -qq update
+          DEBIAN_FRONTEND=noninteractive apt-get -qq install --no-install-recommends -y python3 ca-certificates mariadb-client libdbi-perl libterm-readkey-perl
+      - name: Widen populated station progress while independent cashier writes continue
+        run: python3 -I -B station-ddl-qa.py
