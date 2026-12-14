@@ -27,8 +27,13 @@ with tempfile.TemporaryDirectory(prefix='station-ledger-qa-') as tmp:
     sql('CREATE DATABASE '+db)
     sql("CREATE USER 'station_fixture'@'%' IDENTIFIED BY 'ephemeral-online-migration'")
     sql("GRANT ALL PRIVILEGES ON station_qa.* TO 'station_fixture'@'%'")
+    dba_stamp=sql('SELECT @@hostname,@@port,@@version,@@server_id')
+    replica_rows=sql('SHOW ALL SLAVES STATUS')
+    attached=sql('SHOW SLAVE HOSTS')
+    senders=int(sql("SELECT COUNT(*) FROM information_schema.processlist WHERE command LIKE 'Binlog Dump%'"))
     # This is the same database-scoped grant as the Standard service account.
     settings.write_text('[client]\nhost=database\nuser=station_fixture\npassword=ephemeral-online-migration\nport=3306\n')
+    topology=dict(same_server=sql('SELECT @@hostname,@@port,@@version,@@server_id')==dba_stamp,source_channels=len(replica_rows.splitlines()),attached_replicas=len(attached.splitlines()),binlog_senders=senders)
     sql('CREATE TABLE transactions(id INT UNSIGNED PRIMARY KEY) ENGINE=InnoDB',db)
     sql('INSERT INTO transactions SELECT seq FROM seq_1_to_100001',db)
     sql('CREATE TABLE pos_kot_line_progress(transaction_id INT UNSIGNED NOT NULL, line_key VARCHAR(191) NOT NULL, printed_qty DECIMAL(22,6) NULL, PRIMARY KEY(transaction_id,line_key), CONSTRAINT progress_tx FOREIGN KEY(transaction_id) REFERENCES transactions(id) ON DELETE CASCADE) ENGINE=InnoDB',db)
@@ -51,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix='station-ledger-qa-') as tmp:
             stop.wait(0.05)
     writer=threading.Thread(target=till)
     writer.start()
-    try: result=module['widen_online'](tools,settings,db)
+    try: result=module['widen_online'](tools,settings,db,topology)
     finally:stop.set();writer.join(timeout=5)
     assert not failed and len(times)>=2 and max(times)<2.5,times
     assert before==balance()

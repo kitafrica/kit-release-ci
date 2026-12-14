@@ -40,11 +40,16 @@ def unpack_online_tools(root):
     assert '3.7.1' in result
     return [*prefix,str(bin)]
 
-def widen_online(binary, settings, database, table='pos_kot_line_progress'):
+def widen_online(binary, settings, database, topology, table='pos_kot_line_progress'):
     assert re.fullmatch(r'[A-Za-z0-9_]+',database) and table=='pos_kot_line_progress'
     assert settings.resolve(strict=True)==settings and settings.stat().st_mode&0o077==0
+    # The schema-scoped service account cannot SHOW SLAVE STATUS. The existing DBA
+    # connection has independently checked replication on this exact server. In this
+    # pinned tool, --force also pertains to --where and foreign-key mode 'none';
+    # neither is present in this fixed, full-table command.
+    assert topology==dict(same_server=True,source_channels=0,attached_replicas=0,binlog_senders=0)
     base=[*binary,'--defaults-file='+str(settings),'--no-version-check','--recursion-method=none',
-          '--alter-foreign-keys-method=auto','--set-vars=lock_wait_timeout=2,innodb_lock_wait_timeout=2',
+          '--force','--alter-foreign-keys-method=auto','--set-vars=lock_wait_timeout=2,innodb_lock_wait_timeout=2',
           '--check-interval=1','--chunk-time=0.08','--max-load=Threads_running=12',
           '--critical-load=Threads_running=28','--progress=time,15','--alter',
           'MODIFY COLUMN printed_qty DECIMAL(25,9) NULL DEFAULT NULL']
